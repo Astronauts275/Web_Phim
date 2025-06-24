@@ -24,6 +24,11 @@ const userSchema = new mongoose.Schema({
     avatar: {
         type: String,
         default: ''
+    },
+    status: {
+        type: String,
+        enum: ['active', 'inactive', 'banned'],
+        default: 'active'
     }
 }, {
     timestamps: true // Tự động thêm createdAt và updatedAt
