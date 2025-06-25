@@ -109,6 +109,18 @@ const loginUser = async (req, res) => {
     }
 };
 
+// HÀM LẤY THÔNG TIN NGƯỜI DÙNG 
+const getMe = async (req, res) => {
+    try {
+        // req.user.id được tạo ra bởi middleware verifyToken
+        const user = await User.findById(req.user.id).select('-password');
+        res.json({ data: user });
+    } catch (error) {
+        res.status(500).json({ message: "Lỗi máy chủ" });
+    }
+};
+
+
 // Nhớ export cả hàm mới
-module.exports = { registerUser, loginUser };
+module.exports = { registerUser, loginUser, getMe };
 
