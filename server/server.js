@@ -28,6 +28,9 @@ app.get('/', (req, res) => {
     res.send('API is running...');
 });
 
+// Import và Sử dụng auth routes
+const authRoutes = require('./routes/auth.route'); // <<< KIỂM TRA ĐÃ CÓ DÒNG NÀY CHƯA
+app.use('/api/auth', authRoutes); // <<< KIỂM TRA ĐÃ CÓ DÒNG NÀY CHƯA
 
 // --- Khởi động Server ---
 // Lấy cổng từ file .env, nếu không có thì mặc định là 5000
