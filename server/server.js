@@ -29,8 +29,10 @@ app.get('/', (req, res) => {
 // Import và Sử dụng auth routes
 const authRoutes = require('./routes/auth.route'); // <<< KIỂM TRA ĐÃ CÓ DÒNG NÀY CHƯA
 const movieRoutes = require('./routes/movie.route.js');
+const genreRoutes = require('./routes/genre.route.js');
 app.use('/api/auth', authRoutes); // <<< KIỂM TRA ĐÃ CÓ DÒNG NÀY CHƯA
 app.use('/api/admin/movies', movieRoutes);
+app.use('/api/admin/genres', genreRoutes);
 
 // --- Khởi động Server ---
 // Lấy cổng từ file .env, nếu không có thì mặc định là 5000
