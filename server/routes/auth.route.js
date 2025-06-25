@@ -1,9 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const { check } = require('express-validator');
-const { registerUser,loginUser } = require('../controllers/auth.controller');
-// const { registerUser, loginUser } = require('../controllers/auth.controller');
-
+const { registerUser,loginUser, getMe } = require('../controllers/auth.controller');
+const { verifyToken } = require('../middleware/auth.middleware');
 // @route   POST /api/auth/register
 // @desc    Đăng ký người dùng mới
 // @access  Public
@@ -30,4 +29,11 @@ router.post(
     ],
     loginUser
 );
+
+// ROUTE MỚI ĐƯỢC BẢO VỆ
+// @route   GET /api/auth/me
+// @desc    Lấy thông tin user đang đăng nhập
+// @access  Private
+router.get('/me', verifyToken, getMe);
+
 module.exports = router;
