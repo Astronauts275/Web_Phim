@@ -1,0 +1,23 @@
+const express = require('express');
+const router = express.Router();
+const { check } = require('express-validator');
+const { registerUser } = require('../controllers/auth.controller');
+
+// @route   POST /api/auth/register
+// @desc    Đăng ký người dùng mới
+// @access  Public
+router.post(
+    '/register',
+    [
+        // Thêm các middleware để validate dữ liệu đầu vào
+        check('username', 'Username là bắt buộc và phải có ít nhất 3 ký tự.').not().isEmpty().isLength({ min: 3 }),
+        check('email', 'Vui lòng nhập một email hợp lệ.').isEmail(),
+        check('password', 'Mật khẩu phải có ít nhất 6 ký tự.').isLength({ min: 6 })
+    ],
+    registerUser
+);
+
+// Chúng ta sẽ thêm route cho /login ở đây sau
+// router.post('/login', ...);
+
+module.exports = router;
