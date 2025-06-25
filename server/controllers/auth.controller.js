@@ -1,7 +1,9 @@
 const User = require('../models/user.model');
 const bcrypt = require('bcryptjs');
 const { validationResult } = require('express-validator');
+const jwt = require('jsonwebtoken');
 
+// HÀM ĐĂNG KÝ NGƯỜI DÙNG
 const registerUser = async (req, res) => {
     // 0. Kiểm tra lỗi validation từ route
     const errors = validationResult(req);
@@ -52,4 +54,61 @@ const registerUser = async (req, res) => {
     }
 };
 
-module.exports = { registerUser };
+// HÀM ĐĂNG NHẬP
+const loginUser = async (req, res) => {
+    // Kiểm tra lỗi validation từ route
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+        return res.status(400).json({ errors: errors.array() });
+    }
+
+    try {
+        const { email, password } = req.body;
+
+        // 1. Tìm user trong database bằng email
+        const user = await User.findOne({ email });
+        if (!user) {
+            // Nếu không tìm thấy user, trả về lỗi 401
+            return res.status(401).json({ message: "Email hoặc mật khẩu không chính xác." });
+        }
+
+        // 2. So sánh mật khẩu người dùng nhập với mật khẩu trong DB
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) {
+            // Nếu mật khẩu không khớp, trả về lỗi 401
+            return res.status(401).json({ message: "Email hoặc mật khẩu không chính xác." });
+        }
+
+        // 3. Nếu thông tin chính xác, tạo payload cho JWT
+        const payload = {
+            id: user._id,
+            role: user.role
+        };
+
+        // 4. Tạo accessToken và refreshToken
+        const accessToken = jwt.sign(payload, process.env.JWT_SECRET_KEY, { expiresIn: '15m' });
+        const refreshToken = jwt.sign(payload, process.env.JWT_REFRESH_KEY, { expiresIn: '7d' }); // Cần thêm JWT_REFRESH_KEY vào file .env
+
+        // 5. Trả về thông tin user và 2 token
+        res.status(200).json({
+            message: "Đăng nhập thành công!",
+            data: {
+                user: {
+                    _id: user._id,
+                    username: user.username,
+                    email: user.email,
+                    role: user.role
+                },
+                accessToken,
+                refreshToken
+            }
+        });
+
+    } catch (error) {
+        res.status(500).json({ message: "Lỗi máy chủ", error: error.message });
+    }
+};
+
+// Nhớ export cả hàm mới
+module.exports = { registerUser, loginUser };
+

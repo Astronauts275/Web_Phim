@@ -1,7 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const { check } = require('express-validator');
-const { registerUser } = require('../controllers/auth.controller');
+const { registerUser,loginUser } = require('../controllers/auth.controller');
+// const { registerUser, loginUser } = require('../controllers/auth.controller');
 
 // @route   POST /api/auth/register
 // @desc    Đăng ký người dùng mới
@@ -17,7 +18,16 @@ router.post(
     registerUser
 );
 
-// Chúng ta sẽ thêm route cho /login ở đây sau
-// router.post('/login', ...);
-
+// --- Route cho Đăng nhập ---
+// @route   POST /api/auth/login
+// @desc    Đăng nhập người dùng
+// @access  Public
+router.post(
+    '/login',
+    [
+        check('email', 'Email là bắt buộc.').isEmail(),
+        check('password', 'Mật khẩu là bắt buộc.').not().isEmpty()
+    ],
+    loginUser
+);
 module.exports = router;
