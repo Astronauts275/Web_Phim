@@ -14,7 +14,20 @@ const slugify = (text) => {
 
 exports.getAllGenres = async (req, res) => {
     try {
-        const genres = await Genre.find();
+        // Lấy từ khóa tìm kiếm 'q' từ query string
+        const searchQuery = req.query.q || '';
+
+        // Tạo object filter động
+        let filter = {};
+        if (searchQuery) {
+            const regex = new RegExp(searchQuery, 'i');
+            // Tìm kiếm trong trường 'name' hoặc 'slug'
+            filter = { $or: [{ name: regex }, { slug: regex }] };
+        }
+
+        // Dùng filter để tìm và đếm
+        const genres = await Genre.find(filter).sort({ createdAt: -1 });
+
         res.json({ message: 'Lấy danh sách thể loại thành công!', data: genres });
     } catch (error) {
         res.status(500).json({ message: 'Lỗi máy chủ' });

@@ -12,4 +12,10 @@ router.get('/movies', publicController.getPublicMovies);
 // @access  Public
 router.get('/movies/:slug', publicController.getMovieBySlug);
 
+// --- ROUTE MỚI CHO TÌM KIẾM ---
+// @route   GET /api/public/search
+// @desc    Tìm kiếm phim theo tên
+// @access  Public
+router.get('/search', publicController.searchMovies);
+
 module.exports = router;
