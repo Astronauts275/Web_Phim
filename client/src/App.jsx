@@ -11,7 +11,9 @@ import RegisterPage from './pages/RegisterPage';
 import MovieDetailPage from './pages/MovieDetailPage';
 import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import AdminMoviesPage from './pages/admin/AdminMoviesPage';
-
+import SearchPage from './pages/SearchPage';
+import AdminGenresPage from './pages/admin/AdminGenresPage';
+import AdminUsersPage from './pages/admin/AdminUsersPage';
 // --- Component Bảo vệ ---
 import AdminRoute from './components/common/AdminRoute';
 
@@ -23,7 +25,6 @@ function App() {
                 {/* === NHÓM 1: AUTH ROUTES (FULL MÀN HÌNH) === */}
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
-                
 
                 {/* === NHÓM 2: ADMIN ROUTES (ĐƯỢC BẢO VỆ) === */}
                 {/* Route cha này sẽ kiểm tra quyền trước tiên */}
@@ -33,6 +34,8 @@ function App() {
                         {/* Các trang con của Admin sẽ được render vào Outlet của AdminLayout */}
                         <Route path="/admin" element={<AdminDashboardPage />} />
                         <Route path="/admin/movies" element={<AdminMoviesPage />} />
+                        <Route path="/admin/genres" element={<AdminGenresPage />} />
+                        <Route path="/admin/users" element={<AdminUsersPage />} />
                         {/* Ví dụ: <Route path="/admin/movies" element={<AdminMoviesPage />} /> */}
                     </Route>
                 </Route>
@@ -43,6 +46,7 @@ function App() {
                     {/* Các route con này sẽ được render vào Outlet của MainLayout */}
                     <Route path="" element={<HomePage />} />
                     <Route path="phim/:slug" element={<MovieDetailPage />} />
+                    <Route path="tim-kiem" element={<SearchPage />} />
                     {/* Ví dụ: <Route path="profile" element={<ProfilePage />} /> */}
                     {/* Route mặc định nếu không khớp route nào khác */}
                     <Route path="*" element={<div>404 Not Found</div>} />
