@@ -1,7 +1,11 @@
+// LoginPage.jsx
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { loginUser } from '../redux/slices/authSlice';
+import bgMovie from '../assets/bg-movie.jpg';
+
+
 
 const LoginPage = () => {
     const [formData, setFormData] = useState({ email: '', password: '' });
@@ -9,30 +13,17 @@ const LoginPage = () => {
     const navigate = useNavigate();
     const location = useLocation();
 
-    // Lấy trạng thái từ Redux để biết khi nào đang loading và lỗi là gì
     const { isLoading, error } = useSelector((state) => state.auth);
-
-    // Đọc đường dẫn người dùng định đến trước đó
     const from = location.state?.from?.pathname || '/';
 
-    // --- HÀM HANDLESUBMIT ĐÃ ĐƯỢC NÂNG CẤP ---
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            // Dùng unwrap() để lấy kết quả hoặc lỗi trực tiếp từ action
             const resultAction = await dispatch(loginUser(formData)).unwrap();
-
-            // Nếu dispatch thành công (không có lỗi), thực hiện chuyển hướng
-            console.log('Đăng nhập thành công, user:', resultAction.user);
-
-            // Logic chuyển hướng thông minh
             const targetPath = resultAction.user?.role === 'admin' && from === '/' ? '/admin' : from;
-            console.log('Chuyển hướng đến:', targetPath);
             navigate(targetPath, { replace: true });
         } catch (rejectedValue) {
-            // unwrap() sẽ tự động throw lỗi ở đây nếu action bị rejected
             console.error('Đăng nhập thất bại:', rejectedValue);
-            // Lỗi đã được tự động lưu vào Redux state, component sẽ tự render lại để hiển thị
         }
     };
 
@@ -40,56 +31,93 @@ const LoginPage = () => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
-    // --- PHẦN JSX GIỮ NGUYÊN ---
     return (
-        <div className="relative h-screen w-full bg-black">
-            <div className="bg-black w-full h-full bg-opacity-50">
-                <nav className="px-12 py-5">
-                    <h1 className="text-red-600 text-5xl font-bold tracking-wider">PHIMHAY</h1>
-                </nav>
-                <div className="flex justify-center">
-                    <div className="bg-black bg-opacity-70 px-16 py-16 self-center mt-2 lg:w-2/5 lg:max-w-md rounded-md w-full">
-                        <h2 className="text-white text-4xl mb-8 font-semibold">Đăng nhập</h2>
+        <div className="relative h-screen w-full">
+            {/* Nền ảnh + lớp phủ đen mờ */}
+            <div
+                className="absolute inset-0 bg-cover bg-center"
+                style={{ backgroundImage: `url(${bgMovie})` }}
+            ></div>
+            <div className="absolute inset-0 bg-black bg-opacity-60"></div>
 
-                        <form onSubmit={handleSubmit} className="flex flex-col gap-y-4">
-                            {error && <p className="p-3 bg-red-500 rounded-md">{error.message}</p>}
+            {/* Logo */}
+           <div className="absolute top-4 left-6 z-10">
+                           <Link to="/" className="text-[#00DC5A] text-4xl font-extrabold cursor-pointer">
+                               <h1 className="text-[#00DC5A] text-4xl font-extrabold cursor-pointer">PHIMHAY</h1>
+                           </Link>
+                       </div>
 
-                            <input
-                                type="email"
-                                name="email"
-                                placeholder="Email hoặc số điện thoại"
-                                value={formData.email}
-                                onChange={handleChange}
-                                className="block rounded-md px-6 pt-6 pb-1 w-full text-white bg-neutral-700 appearance-none focus:outline-none focus:ring-0"
-                                required
-                            />
-                            <input
-                                type="password"
-                                name="password"
-                                placeholder="Mật khẩu"
-                                value={formData.password}
-                                onChange={handleChange}
-                                className="block rounded-md px-6 pt-6 pb-1 w-full text-white bg-neutral-700 appearance-none focus:outline-none focus:ring-0"
-                                required
-                            />
-                            <button
-                                type="submit"
-                                className="bg-red-600 py-3 text-white rounded-md w-full mt-6 hover:bg-red-700 transition font-semibold disabled:bg-red-400"
-                                disabled={isLoading}
-                            >
-                                {isLoading ? 'Đang xử lý...' : 'Đăng nhập'}
-                            </button>
-                        </form>
+            {/* Form */}
+            <div className="relative z-10 flex justify-center items-center h-full">
+                <div className="bg-black bg-opacity-75 px-8 py-10 rounded-md w-[360px]">
+                    <h2 className="text-white text-3xl font-bold mb-6">Đăng nhập</h2>
 
-                        <p className="text-neutral-500 mt-12">
-                            Bạn mới tham gia PhimHay?&nbsp;
-                            <Link to="/register" className="text-white hover:underline">
-                                Đăng ký ngay.
-                            </Link>
-                        </p>
+                    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                        {error && (
+                            <p className="p-3 bg-red-500 text-white rounded-md text-sm">
+                                {error.message}
+                            </p>
+                        )}
+
+                        <input
+                            type="email"
+                            name="email"
+                            placeholder="Email hoặc số điện thoại"
+                            value={formData.email}
+                            onChange={handleChange}
+                            className="w-full p-3 bg-neutral-700 text-white rounded placeholder-gray-400 focus:outline-none"
+                            required
+                        />
+                        <input
+                            type="password"
+                            name="password"
+                            placeholder="Mật khẩu"
+                            value={formData.password}
+                            onChange={handleChange}
+                            className="w-full p-3 bg-neutral-700 text-white rounded placeholder-gray-400 focus:outline-none"
+                            required
+                        />
+                        <button
+                            type="submit"
+                            className="bg-[rgb(0,220,90)] hover:bg-green-500 transition text-white py-2 rounded font-semibold disabled:bg-green-300"
+                            disabled={isLoading}
+                        >
+                            {isLoading ? 'Đang xử lý...' : 'Đăng nhập'}
+                        </button>
+                    </form>
+
+                    {/* Ghi nhớ & trợ giúp */}
+                    <div className="flex justify-between items-center text-sm text-neutral-400 mt-4">
+                        <label className="flex items-center space-x-1">
+                            <input type="checkbox" className="accent-[rgb(0,220,90)]" />
+                            <span>Ghi nhớ tôi</span>
+                        </label>
+                        <a href="#" className="hover:underline">Cần trợ giúp?</a>
                     </div>
+
+                    {/* Đăng ký */}
+                    <p className="text-neutral-400 text-sm mt-6">
+                        Mới tham gia PhimHay?{' '}
+                        <Link to="/register" className="text-white hover:underline">
+                            Đăng ký ngay.
+                        </Link>
+                    </p>
+
+                    {/* reCAPTCHA */}
+                    <p className="text-xs text-neutral-500 mt-4">
+                        Trang này được bảo vệ bởi Google reCAPTCHA để đảm bảo bạn không phải là robot.
+                    </p>
                 </div>
             </div>
+            {/* Nút quay lại trang chủ */}
+        <div className="absolute bottom-4 left-6 z-10">
+            <Link
+                to="/"
+                className="text-white text-sm bg-[rgb(0,220,90)] hover:bg-green-500 transition px-4 py-2 rounded shadow-md"
+            >
+                ← Quay lại trang chủ
+            </Link>
+        </div>
         </div>
     );
 };

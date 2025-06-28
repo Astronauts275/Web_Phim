@@ -23,6 +23,7 @@ function App() {
                 {/* === NHÓM 1: AUTH ROUTES (FULL MÀN HÌNH) === */}
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
+                
 
                 {/* === NHÓM 2: ADMIN ROUTES (ĐƯỢC BẢO VỆ) === */}
                 {/* Route cha này sẽ kiểm tra quyền trước tiên */}
