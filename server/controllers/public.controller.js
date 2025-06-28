@@ -51,7 +51,40 @@ const getMovieBySlug = async (req, res) => {
     }
 };
 
+// --- HÀM MỚI ĐỂ TÌM KIẾM PHIM ---
+const searchMovies = async (req, res) => {
+    try {
+        // Lấy từ khóa tìm kiếm 'q' từ query string trên URL
+        const query = req.query.q;
+
+        if (!query) {
+            // Nếu không có từ khóa, trả về mảng rỗng
+            return res.status(200).json({ message: 'Vui lòng nhập từ khóa tìm kiếm.', data: [] });
+        }
+
+        // Tạo một biểu thức chính quy (regex) từ từ khóa
+        // 'i' có nghĩa là không phân biệt chữ hoa, chữ thường
+        const searchRegex = new RegExp(query, 'i');
+
+        // Tìm các phim có trường 'name' hoặc 'origin_name' khớp với regex
+        const movies = await Movie.find({
+            $or: [{ name: searchRegex }, { origin_name: searchRegex }],
+            status: 'published', // Chỉ tìm trong các phim đã công khai
+        })
+            .limit(20) // Giới hạn 20 kết quả để tránh quá tải
+            .select('name slug thumb_url year'); // Chỉ lấy các trường cần thiết
+
+        res.status(200).json({
+            message: `Tìm thấy ${movies.length} kết quả cho từ khóa '${query}'.`,
+            data: movies,
+        });
+    } catch (error) {
+        res.status(500).json({ message: 'Lỗi máy chủ', error: error.message });
+    }
+};
+
 module.exports = {
     getPublicMovies,
     getMovieBySlug,
+    searchMovies,
 };
