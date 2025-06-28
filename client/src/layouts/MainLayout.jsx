@@ -1,15 +1,18 @@
 import React from 'react';
 import Header from '../components/common/Header';
 import Footer from '../components/common/Footer';
+import { Outlet } from 'react-router-dom'; // <<< QUAN TRỌNG: Import Outlet
 
-// Component này nhận một prop là 'children', chính là nội dung của trang
-const MainLayout = ({ children }) => {
+// Bỏ prop {children} đi, chúng ta không dùng nó nữa
+const MainLayout = () => {
     return (
-        <div className="flex flex-col min-h-screen bg-gray-100">
+        <div className="flex flex-col min-h-screen">
             <Header />
 
-            {/* Phần nội dung chính của trang sẽ được hiển thị ở đây */}
-            <main className="flex-grow">{children}</main>
+            {/* Thay thế {children} bằng <Outlet /> */}
+            <main className="flex-grow container mx-auto p-4">
+                <Outlet />
+            </main>
 
             <Footer />
         </div>

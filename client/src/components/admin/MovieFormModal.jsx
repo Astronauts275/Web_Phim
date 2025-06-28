@@ -1,0 +1,247 @@
+import React, { useState, useEffect } from 'react';
+import { useSelector } from 'react-redux';
+import { getAllGenresApi } from '../../services/apiService';
+
+// Hàm helper để tự động tạo slug từ tên phim
+const generateSlug = (name) => {
+    if (!name) return '';
+    return name
+        .toString()
+        .toLowerCase()
+        .replace(/\s+/g, '-') // Thay thế khoảng trắng bằng -
+        .replace(/[^\w-]+/g, '') // SỬA LỖI: Bỏ dấu \ không cần thiết trước dấu -
+        .replace(/--+/g, '-') // SỬA LỖI: Bỏ dấu \ không cần thiết
+        .replace(/^-+/, '') // Bỏ dấu - ở đầu
+        .replace(/-+$/, ''); // Bỏ dấu - ở cuối
+};
+
+const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
+    const [formData, setFormData] = useState({
+        name: '',
+        origin_name: '',
+        content: '',
+        thumb_url: '',
+        poster_url: '',
+        year: new Date().getFullYear(),
+        country: '',
+        type: 'single',
+        status: 'published',
+        slug: '',
+        genres: [],
+    });
+
+    const [allGenres, setAllGenres] = useState([]);
+    const { accessToken } = useSelector((state) => state.auth);
+
+    // Lấy danh sách tất cả thể loại khi component được mở
+    useEffect(() => {
+        const fetchGenres = async () => {
+            if (accessToken) {
+                try {
+                    const response = await getAllGenresApi(accessToken);
+                    setAllGenres(response.data.data);
+                } catch (error) {
+                    console.error('Không thể tải danh sách thể loại:', error);
+                }
+            }
+        };
+        fetchGenres();
+    }, [accessToken]);
+
+    // Điền dữ liệu phim cần sửa vào form
+    useEffect(() => {
+        if (movieToEdit) {
+            // Đảm bảo genres là một mảng các ID string
+            const genreIds = movieToEdit.genres.map((g) => (typeof g === 'object' ? g._id : g));
+            setFormData({ ...movieToEdit, genres: genreIds });
+        }
+    }, [movieToEdit]);
+
+    const handleChange = (e) => {
+        const { name, value, options } = e.target;
+        if (name === 'genres') {
+            const selectedGenres = Array.from(options)
+                .filter((option) => option.selected)
+                .map((option) => option.value);
+            setFormData((prev) => ({ ...prev, genres: selectedGenres }));
+        } else {
+            setFormData((prev) => {
+                const newData = { ...prev, [name]: value };
+                if (name === 'name') {
+                    newData.slug = generateSlug(value);
+                }
+                return newData;
+            });
+        }
+    };
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        onSave(formData);
+    };
+
+    return (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 p-4">
+            <div className="bg-white p-6 rounded-lg shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+                <h2 className="text-2xl font-bold mb-6 text-gray-800">
+                    {movieToEdit ? 'Chỉnh sửa Phim' : 'Thêm Phim mới'}
+                </h2>
+                <form onSubmit={handleSubmit} className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700">Tên Phim</label>
+                            <input
+                                type="text"
+                                name="name"
+                                value={formData.name}
+                                onChange={handleChange}
+                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                                required
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700">Tên Gốc</label>
+                            <input
+                                type="text"
+                                name="origin_name"
+                                value={formData.origin_name}
+                                onChange={handleChange}
+                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
+                                required
+                            />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">Slug</label>
+                        <input
+                            type="text"
+                            name="slug"
+                            value={formData.slug}
+                            onChange={handleChange}
+                            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm bg-gray-100"
+                            readOnly
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">Mô tả</label>
+                        <textarea
+                            name="content"
+                            value={formData.content}
+                            onChange={handleChange}
+                            rows="5"
+                            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                        ></textarea>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700">Link Ảnh Nhỏ (Thumbnail)</label>
+                            <input
+                                type="text"
+                                name="thumb_url"
+                                value={formData.thumb_url}
+                                onChange={handleChange}
+                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700">Link Ảnh Lớn (Poster)</label>
+                            <input
+                                type="text"
+                                name="poster_url"
+                                value={formData.poster_url}
+                                onChange={handleChange}
+                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700">Năm</label>
+                            <input
+                                type="number"
+                                name="year"
+                                value={formData.year}
+                                onChange={handleChange}
+                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
+                                required
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700">Quốc gia</label>
+                            <input
+                                type="text"
+                                name="country"
+                                value={formData.country}
+                                onChange={handleChange}
+                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
+                                required
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700">Loại phim</label>
+                            <select
+                                name="type"
+                                value={formData.type}
+                                onChange={handleChange}
+                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
+                            >
+                                <option value="single">Phim lẻ</option>
+                                <option value="series">Phim bộ</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700">Trạng thái</label>
+                            <select
+                                name="status"
+                                value={formData.status}
+                                onChange={handleChange}
+                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
+                            >
+                                <option value="published">Công khai</option>
+                                <option value="draft">Bản nháp</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                            Thể loại (Giữ Ctrl/Cmd để chọn nhiều)
+                        </label>
+                        <select
+                            name="genres"
+                            multiple={true}
+                            value={formData.genres}
+                            onChange={handleChange}
+                            className="mt-1 block w-full h-32 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                        >
+                            {allGenres.map((genre) => (
+                                <option key={genre._id} value={genre._id}>
+                                    {genre.name}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div className="flex justify-end gap-4 pt-4">
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300"
+                        >
+                            Hủy
+                        </button>
+                        <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                            Lưu lại
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+};
+
+export default MovieFormModal;
