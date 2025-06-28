@@ -18,14 +18,15 @@ export const getPublicMovies = (page = 1, limit = 20) => api.get(`/public/movies
 export const getMovieBySlug = (slug) => api.get(`/public/movies/${slug}`);
 
 // API lấy danh sách phim của admin
-export const getAdminMovies = (token, page = 1) => {
-    return api.get(`/admin/movies?page=${page}`, {
+export const getAdminMovies = (token, page = 1, search = '') => {
+    // Thêm tham số `q` vào URL nếu có từ khóa tìm kiếm
+    const searchQuery = search ? `&q=${search}` : '';
+    return api.get(`/admin/movies?page=${page}${searchQuery}`, {
         headers: {
             Authorization: `Bearer ${token}`,
         },
     });
 };
-
 // API xóa một phim
 export const deleteMovieApi = (movieId, token) => {
     return api.delete(`/admin/movies/${movieId}`, {
@@ -62,6 +63,59 @@ export const getAllGenresApi = (token) => {
         // Giả sử dùng route admin để lấy
         headers: { Authorization: `Bearer ${token}` },
     });
+};
+
+// Hàm tìm kiếm phim
+export const searchMoviesApi = (query) => api.get(`/public/search?q=${query}`);
+
+// Lấy danh sách thể loại cho trang Admin
+export const getAdminGenres = (token, search = '') => {
+    const searchQuery = search ? `?q=${search}` : '';
+    return api.get(`/admin/genres${searchQuery}`, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+};
+
+// Tạo thể loại mới
+export const createGenreApi = (genreData, token) => {
+    return api.post('/admin/genres', genreData, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+};
+
+// Cập nhật thể loại
+export const updateGenreApi = (genreId, genreData, token) => {
+    return api.put(`/admin/genres/${genreId}`, genreData, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+};
+
+// Xóa thể loại
+export const deleteGenreApi = (genreId, token) => {
+    return api.delete(`/admin/genres/${genreId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+};
+
+// Lấy danh sách user cho trang Admin (có tìm kiếm)
+export const getAdminUsers = (token, search = '') => {
+    const searchQuery = search ? `?q=${search}` : '';
+    return api.get(`/admin/users${searchQuery}`, { headers: { Authorization: `Bearer ${token}` } });
+};
+
+// Tạo user mới (Admin)
+export const createUserApi = (userData, token) => {
+    return api.post('/admin/users', userData, { headers: { Authorization: `Bearer ${token}` } });
+};
+
+// Cập nhật user (Admin)
+export const updateUserApi = (userId, userData, token) => {
+    return api.put(`/admin/users/${userId}`, userData, { headers: { Authorization: `Bearer ${token}` } });
+};
+
+// Xóa user (Admin)
+export const deleteUserApi = (userId, token) => {
+    return api.delete(`/admin/users/${userId}`, { headers: { Authorization: `Bearer ${token}` } });
 };
 
 export default api;
