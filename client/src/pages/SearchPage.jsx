@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { searchMoviesApi } from '../services/apiService';
-import MovieCard from '../components/MovieCard';
+import MovieCard from '../components/common/MovieCard';
 
 const SearchPage = () => {
     // Hook để đọc query params từ URL
