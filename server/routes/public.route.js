@@ -1,21 +1,21 @@
 const express = require('express');
 const router = express.Router();
+
+// SỬA LỖI 1: Import thêm hàm `getPublicGenres`
 const publicController = require('../controllers/public.controller');
 
-// @route   GET /api/public/movies
-// @desc    Lấy danh sách phim công khai, có phân trang
-// @access  Public
+// --- CÁC ROUTE CHO PHIM ---
 router.get('/movies', publicController.getPublicMovies);
-
-// @route   GET /api/public/movies/:slug
-// @desc    Lấy chi tiết một phim theo slug
-// @access  Public
 router.get('/movies/:slug', publicController.getMovieBySlug);
-
-// --- ROUTE MỚI CHO TÌM KIẾM ---
-// @route   GET /api/public/search
-// @desc    Tìm kiếm phim theo tên
-// @access  Public
 router.get('/search', publicController.searchMovies);
+
+// --- CÁC ROUTE CHO THỂ LOẠI ---
+router.get('/genres/:genreSlug/movies', publicController.getMoviesByGenre);
+
+// SỬA LỖI 2: Thêm Route mới để lấy tất cả thể loại
+// @route   GET /api/public/genres
+// @desc    Lấy tất cả thể loại công khai
+// @access  Public
+router.get('/genres', publicController.getPublicGenres);
 
 module.exports = router;
