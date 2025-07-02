@@ -32,11 +32,13 @@ const movieRoutes = require('./routes/movie.route.js');
 const genreRoutes = require('./routes/genre.route.js');
 const publicRoutes = require('./routes/public.route.js');
 const userRoutes = require('./routes/user.route.js');
+const adminRoutes = require('./routes/admin.route.js');
 app.use('/api/auth', authRoutes); // <<< KIỂM TRA ĐÃ CÓ DÒNG NÀY CHƯA
 app.use('/api/admin/movies', movieRoutes);
 app.use('/api/admin/genres', genreRoutes);
 app.use('/api/public', publicRoutes);
 app.use('/api/admin/users', userRoutes);
+app.use('/api/admin', adminRoutes);
 
 // --- Khởi động Server ---
 // Lấy cổng từ file .env, nếu không có thì mặc định là 5000
