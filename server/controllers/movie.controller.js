@@ -75,4 +75,78 @@ const deleteMovie = async (req, res) => {
     }
 };
 
-module.exports = { createMovie, getAdminMovies, updateMovie, deleteMovie };
+const getPublicMovies = async (req, res) => {
+    try {
+      const {
+        keyword,
+        genre,
+        country,
+        year,
+        type,
+        sort_by,
+        page = 1,
+        limit = 12,
+      } = req.query;
+  
+      const filter = { status: 'published' };
+  
+      if (keyword) {
+        filter.name = { $regex: keyword, $options: 'i' };
+      }
+  
+      if (country) {
+        filter.country = country;
+      }
+  
+      if (year) {
+        filter.year = Number(year);
+      }
+  
+      if (type) {
+        filter.type = type;
+      }
+  
+      if (genre) {
+        filter.genres = genre; // hoặc: { $in: [genre] } nếu cần nhiều genre
+      }
+  
+      let sort = { createdAt: -1 };
+      if (sort_by === 'views_desc') sort = { views: -1 };
+      if (sort_by === 'year_desc') sort = { year: -1 };
+  
+      const movies = await Movie.find(filter)
+        .populate('genres')
+        .sort(sort)
+        .skip((page - 1) * limit)
+        .limit(Number(limit));
+  
+      const total = await Movie.countDocuments(filter);
+  
+      res.json({
+        data: movies,
+        pagination: {
+          page: Number(page),
+          totalPages: Math.ceil(total / limit),
+          totalItems: total,
+        },
+      });
+    } catch (err) {
+      res.status(500).json({ message: 'Lỗi máy chủ', error: err.message });
+    }
+  };
+  
+  const getMovieBySlug = async (req, res) => {
+    try {
+      const movie = await Movie.findOne({ slug: req.params.slug })
+        .populate('genres');
+  
+      if (!movie) return res.status(404).json({ message: 'Không tìm thấy phim.' });
+  
+      res.status(200).json({ data: movie });
+    } catch (error) {
+      res.status(500).json({ message: 'Lỗi máy chủ', error: error.message });
+    }
+  };
+  
+
+module.exports = { createMovie, getAdminMovies, updateMovie, deleteMovie, getPublicMovies , getMovieBySlug };
