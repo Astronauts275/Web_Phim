@@ -1,18 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { getAllGenresApi } from '../../services/apiService';
+import EpisodeInputList from './EpisodeInputList';
 
-// Hàm helper để tự động tạo slug từ tên phim
 const generateSlug = (name) => {
     if (!name) return '';
     return name
         .toString()
         .toLowerCase()
-        .replace(/\s+/g, '-') // Thay thế khoảng trắng bằng -
-        .replace(/[^\w-]+/g, '') // SỬA LỖI: Bỏ dấu \ không cần thiết trước dấu -
-        .replace(/--+/g, '-') // SỬA LỖI: Bỏ dấu \ không cần thiết
-        .replace(/^-+/, '') // Bỏ dấu - ở đầu
-        .replace(/-+$/, ''); // Bỏ dấu - ở cuối
+        .replace(/\s+/g, '-')
+        .replace(/[^\w-]+/g, '')
+        .replace(/--+/g, '-')
+        .replace(/^-+/, '')
+        .replace(/-+$/, '');
 };
 
 const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
@@ -28,12 +28,11 @@ const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
         status: 'published',
         slug: '',
         genres: [],
+        episodes: [],
     });
-
     const [allGenres, setAllGenres] = useState([]);
     const { accessToken } = useSelector((state) => state.auth);
 
-    // Lấy danh sách tất cả thể loại khi component được mở
     useEffect(() => {
         const fetchGenres = async () => {
             if (accessToken) {
@@ -48,12 +47,11 @@ const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
         fetchGenres();
     }, [accessToken]);
 
-    // Điền dữ liệu phim cần sửa vào form
     useEffect(() => {
         if (movieToEdit) {
-            // Đảm bảo genres là một mảng các ID string
             const genreIds = movieToEdit.genres.map((g) => (typeof g === 'object' ? g._id : g));
-            setFormData({ ...movieToEdit, genres: genreIds });
+            const episodesData = movieToEdit.episodes || [];
+            setFormData({ ...movieToEdit, genres: genreIds, episodes: episodesData });
         }
     }, [movieToEdit]);
 
@@ -77,7 +75,8 @@ const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        onSave(formData);
+        const dataToSave = formData.type === 'single' ? { ...formData, episodes: [] } : formData;
+        onSave(dataToSave);
     };
 
     return (
@@ -90,28 +89,29 @@ const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label className="block text-sm font-medium text-gray-700">Tên Phim</label>
+                            {/* SỬA LẠI MÀU CHỮ */}
                             <input
                                 type="text"
                                 name="name"
                                 value={formData.name}
                                 onChange={handleChange}
-                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                                className="mt-1 block w-full text-gray-900 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                                 required
                             />
                         </div>
                         <div>
                             <label className="block text-sm font-medium text-gray-700">Tên Gốc</label>
+                            {/* SỬA LẠI MÀU CHỮ */}
                             <input
                                 type="text"
                                 name="origin_name"
                                 value={formData.origin_name}
                                 onChange={handleChange}
-                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
+                                className="mt-1 block w-full text-gray-900 px-3 py-2 border border-gray-300 rounded-md shadow-sm"
                                 required
                             />
                         </div>
                     </div>
-
                     <div>
                         <label className="block text-sm font-medium text-gray-700">Slug</label>
                         <input
@@ -119,22 +119,21 @@ const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
                             name="slug"
                             value={formData.slug}
                             onChange={handleChange}
-                            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm bg-gray-100"
+                            className="mt-1 block w-full text-gray-900 px-3 py-2 border border-gray-300 rounded-md shadow-sm bg-gray-100"
                             readOnly
                         />
                     </div>
-
                     <div>
                         <label className="block text-sm font-medium text-gray-700">Mô tả</label>
+                        {/* SỬA LẠI MÀU CHỮ */}
                         <textarea
                             name="content"
                             value={formData.content}
                             onChange={handleChange}
                             rows="5"
-                            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                            className="mt-1 block w-full text-gray-900 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                         ></textarea>
                     </div>
-
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label className="block text-sm font-medium text-gray-700">Link Ảnh Nhỏ (Thumbnail)</label>
@@ -143,7 +142,7 @@ const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
                                 name="thumb_url"
                                 value={formData.thumb_url}
                                 onChange={handleChange}
-                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
+                                className="mt-1 block w-full text-gray-900 px-3 py-2 border border-gray-300 rounded-md shadow-sm"
                             />
                         </div>
                         <div>
@@ -153,11 +152,10 @@ const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
                                 name="poster_url"
                                 value={formData.poster_url}
                                 onChange={handleChange}
-                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
+                                className="mt-1 block w-full text-gray-900 px-3 py-2 border border-gray-300 rounded-md shadow-sm"
                             />
                         </div>
                     </div>
-
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div>
                             <label className="block text-sm font-medium text-gray-700">Năm</label>
@@ -166,7 +164,7 @@ const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
                                 name="year"
                                 value={formData.year}
                                 onChange={handleChange}
-                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
+                                className="mt-1 block w-full text-gray-900 px-3 py-2 border border-gray-300 rounded-md shadow-sm"
                                 required
                             />
                         </div>
@@ -177,7 +175,7 @@ const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
                                 name="country"
                                 value={formData.country}
                                 onChange={handleChange}
-                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
+                                className="mt-1 block w-full text-gray-900 px-3 py-2 border border-gray-300 rounded-md shadow-sm"
                                 required
                             />
                         </div>
@@ -187,7 +185,7 @@ const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
                                 name="type"
                                 value={formData.type}
                                 onChange={handleChange}
-                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
+                                className="mt-1 block w-full text-gray-900 px-3 py-2 border border-gray-300 rounded-md shadow-sm"
                             >
                                 <option value="single">Phim lẻ</option>
                                 <option value="series">Phim bộ</option>
@@ -199,14 +197,19 @@ const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
                                 name="status"
                                 value={formData.status}
                                 onChange={handleChange}
-                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
+                                className="mt-1 block w-full text-gray-900 px-3 py-2 border border-gray-300 rounded-md shadow-sm"
                             >
                                 <option value="published">Công khai</option>
                                 <option value="draft">Bản nháp</option>
                             </select>
                         </div>
                     </div>
-
+                    {formData.type === 'series' && (
+                        <EpisodeInputList
+                            episodes={formData.episodes}
+                            setEpisodes={(newEpisodes) => setFormData({ ...formData, episodes: newEpisodes })}
+                        />
+                    )}
                     <div>
                         <label className="block text-sm font-medium text-gray-700">
                             Thể loại (Giữ Ctrl/Cmd để chọn nhiều)
@@ -216,7 +219,7 @@ const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
                             multiple={true}
                             value={formData.genres}
                             onChange={handleChange}
-                            className="mt-1 block w-full h-32 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                            className="mt-1 block w-full text-gray-900 h-32 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                         >
                             {allGenres.map((genre) => (
                                 <option key={genre._id} value={genre._id}>
@@ -225,7 +228,6 @@ const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
                             ))}
                         </select>
                     </div>
-
                     <div className="flex justify-end gap-4 pt-4">
                         <button
                             type="button"

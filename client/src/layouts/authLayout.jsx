@@ -7,17 +7,15 @@ const AuthLayout = () => {
         <div className="relative h-screen w-full bg-black">
             {/* Lớp phủ mờ */}
             <div className="bg-black w-full h-full bg-opacity-50">
-
                 {/* Header đơn giản chỉ chứa Logo */}
                 <nav className="px-12 py-5">
                     <Link to="/">
-                        <h1 className="text-red-600 text-5xl font-bold tracking-wider">PHIMHAY</h1>
+                        <h1 className=" text-green-400 text-5xl font-bold tracking-wider">PHIMHAY</h1>
                     </Link>
                 </nav>
 
                 {/* "Khung tranh" để hiển thị LoginPage hoặc RegisterPage */}
                 <Outlet />
-
             </div>
         </div>
     );
