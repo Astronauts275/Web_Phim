@@ -120,6 +120,48 @@ const searchMovies = async (req, res) => {
     }
 };
 
+// Lấy danh sách phim được đề xuất
+const getRecommendedMovies = async (req, res) => {
+    try {
+        const movies = await Movie.find({ isRecommended: true, status: 'published' }).sort({ updatedAt: -1 }).limit(12);
+        res.status(200).json({ success: true, data: movies });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+};
+
+// Lấy danh sách phim mới cập nhật (trong 24h qua)
+const getNewlyUpdatedMovies = async (req, res) => {
+    try {
+        const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+        const movies = await Movie.find({
+            status: 'published',
+            updatedAt: { $gte: twentyFourHoursAgo },
+        })
+            .sort({ updatedAt: -1 })
+            .limit(12)
+            .select('name slug thumb_url year');
+
+        res.status(200).json({ success: true, data: movies });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+};
+
+// Lấy danh sách phim hot (nhiều lượt xem nhất)
+const getHotMovies = async (req, res) => {
+    try {
+        const movies = await Movie.find({ status: 'published' })
+            .sort({ views: -1 }) // Sắp xếp theo lượt xem giảm dần
+            .limit(5)
+            .select('name slug thumb_url year');
+
+        res.status(200).json({ success: true, data: movies });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+};
+
 // SỬA LỖI: Bỏ đi dòng export bị trùng
 module.exports = {
     getPublicMovies,
@@ -127,4 +169,7 @@ module.exports = {
     searchMovies,
     getMoviesByGenre,
     getPublicGenres,
+    getRecommendedMovies,
+    getNewlyUpdatedMovies,
+    getHotMovies,
 };
