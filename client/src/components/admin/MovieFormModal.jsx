@@ -29,6 +29,7 @@ const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
         slug: '',
         genres: [],
         episodes: [],
+        isRecommended: false,
     });
     const [allGenres, setAllGenres] = useState([]);
     const { accessToken } = useSelector((state) => state.auth);
@@ -51,12 +52,17 @@ const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
         if (movieToEdit) {
             const genreIds = movieToEdit.genres.map((g) => (typeof g === 'object' ? g._id : g));
             const episodesData = movieToEdit.episodes || [];
-            setFormData({ ...movieToEdit, genres: genreIds, episodes: episodesData });
+            setFormData({
+                ...movieToEdit,
+                genres: genreIds,
+                episodes: episodesData,
+                isRecommended: movieToEdit.isRecommended || false,
+            });
         }
     }, [movieToEdit]);
 
     const handleChange = (e) => {
-        const { name, value, options } = e.target;
+        const { name, value, options, type, checked } = e.target;
         if (name === 'genres') {
             const selectedGenres = Array.from(options)
                 .filter((option) => option.selected)
@@ -64,7 +70,8 @@ const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
             setFormData((prev) => ({ ...prev, genres: selectedGenres }));
         } else {
             setFormData((prev) => {
-                const newData = { ...prev, [name]: value };
+                const newValue = type === 'checkbox' ? checked : value;
+                const newData = { ...prev, [name]: newValue };
                 if (name === 'name') {
                     newData.slug = generateSlug(value);
                 }
@@ -202,6 +209,19 @@ const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
                                 <option value="published">Công khai</option>
                                 <option value="draft">Bản nháp</option>
                             </select>
+                        </div>
+                        <div className="flex items-center justify-start pt-6">
+                            <input
+                                id="isRecommended"
+                                name="isRecommended"
+                                type="checkbox"
+                                checked={formData.isRecommended}
+                                onChange={handleChange}
+                                className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                            />
+                            <label htmlFor="isRecommended" className="ml-2 block text-sm font-medium text-gray-800">
+                                Phim Đề xuất?
+                            </label>
                         </div>
                     </div>
                     {formData.type === 'series' && (
