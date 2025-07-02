@@ -125,6 +125,12 @@ export const getMoviesByGenreSlug = (slug) => {
     return api.get(`/public/genres/${slug}/movies`);
 };
 
+export const getRecommendedMovies = () => api.get('/public/movies/recommended');
+
+export const getNewlyUpdatedMovies = () => api.get('/public/movies/newly-updated');
+
+export const getHotMovies = () => api.get('/public/movies/hot');
+
 export const getPublicGenres = () => {
     return api.get('/public/genres');
 };
