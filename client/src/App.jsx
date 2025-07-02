@@ -3,50 +3,67 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 // --- Layouts ---
 import MainLayout from './layouts/MainLayout';
 import AdminLayout from './layouts/AdminLayout';
+import HomeLayout from './layouts/HomeLayout';
 
 // --- Các Trang ---
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import MovieDetailPage from './pages/MovieDetailPage';
+import WatchPage from './pages/WatchPage';
+import SearchPage from './pages/SearchPage';
 import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import AdminMoviesPage from './pages/admin/AdminMoviesPage';
-import SearchPage from './pages/SearchPage';
 import AdminGenresPage from './pages/admin/AdminGenresPage';
 import AdminUsersPage from './pages/admin/AdminUsersPage';
+import GenrePage from './pages/GenrePage';
+import NotFoundPage from './pages/NotFoundPage';
+import SeriesMoviesPage from './pages/SeriesMoviesPage';
+import SingleMoviesPage from './pages/SingleMoviesPage';
 
 // --- Component Bảo vệ ---
 import AdminRoute from './components/common/AdminRoute';
 
 function App() {
     return (
-        <div className="w-screen min-h-screen overflow-x-hidden bg-black text-white">
-            <Router>
-                <Routes>
-                    {/* === NHÓM 1: AUTH ROUTES (FULL MÀN HÌNH) === */}
-                    <Route path="/login" element={<LoginPage />} />
-                    <Route path="/register" element={<RegisterPage />} />
+        <Router>
+            <Routes>
+                {/* === NHÓM 1: AUTH ROUTES (DÙNG AUTH LAYOUT) === */}
 
-                    {/* === NHÓM 2: ADMIN ROUTES (ĐƯỢC BẢO VỆ) === */}
-                    <Route element={<AdminRoute />}>
-                        <Route element={<AdminLayout />}>
-                            <Route path="/admin" element={<AdminDashboardPage />} />
-                            <Route path="/admin/movies" element={<AdminMoviesPage />} />
-                            <Route path="/admin/genres" element={<AdminGenresPage />} />
-                            <Route path="/admin/users" element={<AdminUsersPage />} />
-                        </Route>
-                    </Route>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
 
-                    {/* === NHÓM 3: PUBLIC ROUTES (MAIN LAYOUT TOÀN MÀN HÌNH) === */}
-                    <Route path="/*" element={<MainLayout />}>
-                        <Route index element={<HomePage />} />
-                        <Route path="phim/:slug" element={<MovieDetailPage />} />
-                        <Route path="tim-kiem" element={<SearchPage />} />
-                        <Route path="*" element={<div className="text-center p-20 text-3xl">404 - Không tìm thấy trang</div>} />
+                {/* === NHÓM 2: ADMIN ROUTES === */}
+                <Route element={<AdminRoute />}>
+                    <Route path="/admin" element={<AdminLayout />}>
+                        <Route index element={<AdminDashboardPage />} />
+                        <Route path="movies" element={<AdminMoviesPage />} />
+                        <Route path="genres" element={<AdminGenresPage />} />
+                        <Route path="users" element={<AdminUsersPage />} />
                     </Route>
-                </Routes>
-            </Router>
-        </div>
+                </Route>
+
+                {/* === NHÓM 3: TRANG CHỦ (DÙNG HOME LAYOUT) === */}
+                {/* Route này chỉ xử lý duy nhất trang chủ */}
+                <Route path="/" element={<HomeLayout />}>
+                    <Route index element={<HomePage />} />
+                </Route>
+
+                {/* === NHÓM 4: CÁC TRANG PUBLIC CÒN LẠI (DÙNG MAIN LAYOUT) === */}
+                {/* Route này xử lý tất cả các trang public khác */}
+                <Route element={<MainLayout />}>
+                    <Route path="/phim/:slug" element={<MovieDetailPage />} />
+                    <Route path="/xem-phim/:movieSlug/:episodeSlug" element={<WatchPage />} />
+                    <Route path="/tim-kiem" element={<SearchPage />} />
+                    <Route path="/the-loai/:genreSlug" element={<GenrePage />} />
+                    <Route path="/phim-bo" element={<SeriesMoviesPage />} />
+                    <Route path="/phim-le" element={<SingleMoviesPage />} />
+                </Route>
+
+                {/* Route bắt lỗi 404 cuối cùng */}
+                <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+        </Router>
     );
 }
 

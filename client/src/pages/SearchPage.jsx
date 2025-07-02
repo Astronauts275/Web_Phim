@@ -31,7 +31,7 @@ const SearchPage = () => {
     }, [query]); // useEffect sẽ chạy lại mỗi khi query thay đổi
 
     return (
-        <div className="container mx-auto p-4">
+        <div className="container mx-auto p-4s">
             <h1 className="text-3xl font-bold mb-6">
                 Kết quả tìm kiếm cho: <span className="text-blue-600">"{query}"</span>
             </h1>
@@ -41,7 +41,9 @@ const SearchPage = () => {
             ) : results.length > 0 ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
                     {results.map((movie) => (
-                        <MovieCard key={movie._id} movie={movie} />
+                        <div key={movie._id} className="flex-shrink-0">
+                            <MovieCard key={movie._id} movie={movie} />
+                        </div>
                     ))}
                 </div>
             ) : (
