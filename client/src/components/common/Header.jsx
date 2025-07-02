@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import { logout } from '../../redux/slices/authSlice';
 import { FaSearch, FaUser } from 'react-icons/fa';
-import { getPublicGenres } from '../../services/apiService'; // <<< 1. IMPORT HÀM ĐÚNG
+import { getPublicGenres } from '../../services/apiService';
 
 const Header = () => {
     const { isAuthenticated, user } = useSelector((state) => state.auth);
@@ -12,11 +12,11 @@ const Header = () => {
 
     const [searchQuery, setSearchQuery] = useState('');
     const [genres, setGenres] = useState([]);
+    const [isScrolled, setIsScrolled] = useState(false);
 
     useEffect(() => {
         const fetchGenres = async () => {
             try {
-                // 2. GỌI HÀM ĐÚNG, không cần token
                 const response = await getPublicGenres();
                 setGenres(response.data.data);
             } catch (error) {
@@ -24,6 +24,15 @@ const Header = () => {
             }
         };
         fetchGenres();
+    }, []);
+
+    useEffect(() => {
+        const handleScroll = () => {
+            setIsScrolled(window.scrollY > 50);
+        };
+
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
     const handleSearchSubmit = (e) => {
@@ -40,7 +49,11 @@ const Header = () => {
     };
 
     return (
-        <header className="fixed top-0 left-0 w-full z-50 px-6 py-3 bg-gradient-to-b from-black/80 to-transparent text-white">
+        <header
+            className={`fixed top-0 left-0 w-full z-50 px-6 py-3 transition-colors duration-500 text-white ${
+                isScrolled ? 'bg-black shadow-md' : 'bg-gradient-to-b from-black/80 to-transparent'
+            }`}
+        >
             <div className="container mx-auto flex items-center justify-between">
                 <div className="flex items-center space-x-6">
                     <Link to="/" className="text-2xl font-extrabold text-green-400 tracking-wide">
@@ -61,7 +74,6 @@ const Header = () => {
                                 className="absolute invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-300 
                bg-gray-900/90 backdrop-blur-md p-4 rounded-lg shadow-xl w-96 mt-2"
                             >
-                                {/* Dùng grid để chia thành 3 cột */}
                                 <div className="grid grid-cols-3 gap-2">
                                     {genres.length > 0 &&
                                         genres.map((genre) => (
