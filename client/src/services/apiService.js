@@ -12,9 +12,10 @@ export const registerApi = (userData) => api.post('/auth/register', userData);
 export const loginApi = (userData) => api.post('/auth/login', userData);
 
 // Hàm gọi API lấy danh sách phim công khai
-export const getPublicMovies = (page = 1, limit = 20, type = '') => {
-    const typeQuery = type ? `&type=${type}` : ''; // Thêm type vào query nếu có
-    return api.get(`/public/movies?page=${page}&limit=${limit}${typeQuery}`);
+export const getPublicMovies = (params) => {
+    // Thêm type='series' hoặc 'single' vào params nếu nó được truyền vào
+    const queryParams = new URLSearchParams(params);
+    return api.get(`/public/movies?${queryParams.toString()}`);
 };
 // Hàm gọi API lấy chi tiết một phim bằng slug
 export const getMovieBySlug = (slug) => api.get(`/public/movies/${slug}`);
