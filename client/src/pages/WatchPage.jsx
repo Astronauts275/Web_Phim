@@ -31,7 +31,8 @@ const WatchPage = () => {
                 let found = null;
                 for (const server of movieData.episodes) {
                     const ep = server.server_data.find((e) => e.slug === episodeSlug);
-                    if (ep) {
+                    console.log(`So sánh: DB slug: "${ep.slug}" vs URL slug: "${episodeSlug}"`);
+                    if (ep.slug.trim() === episodeSlug.trim()) {
                         found = ep;
                         break;
                     }
@@ -101,8 +102,16 @@ const WatchPage = () => {
 
                 <div className="flex flex-col lg:flex-row max-w-[1300px] mx-auto px-4 gap-6">
                     <div className="flex-1">
-                        <div className="rounded-md overflow-hidden shadow-xl aspect-video bg-black">
-                            <ReactPlayer url={currentEpisode.video_url} controls width="100%" height="100%" />
+                        <div className="rounded-md overflow-hidden shadow-xl aspect-video bg-black relative">
+                            <iframe
+                                // Thêm các class này vào iframe
+                                className="absolute top-0 left-0 w-full h-full"
+                                src={currentEpisode.video_url}
+                                title={currentEpisode.name}
+                                frameBorder="0"
+                                allow="autoplay; fullscreen; picture-in-picture"
+                                allowFullScreen
+                            ></iframe>
                         </div>
 
                         <div className="mt-3 text-sm flex flex-wrap items-center gap-4">
