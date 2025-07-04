@@ -100,6 +100,36 @@ export const deleteGenreApi = (genreId, token) => {
     });
 };
 
+// --- API CHO COUNTRY ---
+// Lấy danh sách quốc gia cho trang Admin
+export const getAdminCountries = (token, search = '') => {
+    const searchQuery = search ? `?q=${search}` : '';
+    return api.get(`/admin/countries${searchQuery}`, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+};
+
+// Tạo quốc gia mới
+export const createCountryApi = (countryData, token) => {
+    return api.post('/admin/countries', countryData, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+};
+
+// Cập nhật quốc gia
+export const updateCountryApi = (countryId, countryData, token) => {
+    return api.put(`/admin/countries/${countryId}`, countryData, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+};
+
+// Xóa quốc gia
+export const deleteCountryApi = (countryId, token) => {
+    return api.delete(`/admin/countries/${countryId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+};
+
 // Lấy danh sách user cho trang Admin (có tìm kiếm)
 export const getAdminUsers = (token, search = '') => {
     const searchQuery = search ? `?q=${search}` : '';
@@ -143,6 +173,3 @@ export const getAdminStats = (token) => {
         headers: { Authorization: `Bearer ${token}` },
     });
 };
-
-
-
