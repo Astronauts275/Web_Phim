@@ -136,3 +136,12 @@ export const getPublicGenres = () => {
 };
 
 export default api;
+// Lấy dữ liệu thống kê cho trang dashboard
+export const getAdminStats = (token) => {
+    return api.get('/admin/stats', {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+};
+
+
+
