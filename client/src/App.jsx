@@ -20,6 +20,7 @@ import GenrePage from './pages/GenrePage';
 import NotFoundPage from './pages/NotFoundPage';
 import SeriesMoviesPage from './pages/SeriesMoviesPage';
 import SingleMoviesPage from './pages/SingleMoviesPage';
+import AdminCountriesPage from './pages/admin/AdminCountriesPage';
 
 // --- Component Bảo vệ ---
 import AdminRoute from './components/common/AdminRoute';
@@ -40,6 +41,7 @@ function App() {
                         <Route path="movies" element={<AdminMoviesPage />} />
                         <Route path="genres" element={<AdminGenresPage />} />
                         <Route path="users" element={<AdminUsersPage />} />
+                        <Route path="countries" element={<AdminCountriesPage />} />
                     </Route>
                 </Route>
 

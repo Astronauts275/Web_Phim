@@ -1,34 +1,54 @@
-const Movie = require('../models/movie.model');
-const Genre = require('../models/genre.model');
+const Movie = require('../../models/movie.model.js');
 
-// Lấy danh sách phim công khai (ĐÃ THÊM LOGIC LỌC THEO TYPE)
+// Lấy danh sách phim công khai
 const getPublicMovies = async (req, res) => {
     try {
-        const page = parseInt(req.query.page) || 1;
-        const limit = parseInt(req.query.limit) || 12;
-        const skip = (page - 1) * limit;
+        const { keyword, genre, country, year, type, sort_by, page = 1, limit = 12 } = req.query;
 
         const filter = { status: 'published' };
-        if (req.query.type) {
-            filter.type = req.query.type;
+
+        if (keyword) {
+            filter.name = { $regex: keyword, $options: 'i' };
         }
 
-        const [movies, total] = await Promise.all([
-            Movie.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).select('name slug thumb_url year'),
-            Movie.countDocuments(filter),
-        ]);
+        if (country) {
+            filter.country = country;
+        }
 
-        res.status(200).json({
-            message: 'Lấy danh sách phim thành công!',
+        if (year) {
+            filter.year = Number(year);
+        }
+
+        if (type) {
+            filter.type = type;
+        }
+
+        if (genre) {
+            filter.genres = genre; // hoặc: { $in: [genre] } nếu cần nhiều genre
+        }
+
+        let sort = { createdAt: -1 };
+        if (sort_by === 'views_desc') sort = { views: -1 };
+        if (sort_by === 'year_desc') sort = { year: -1 };
+
+        const movies = await Movie.find(filter)
+            .populate('genres')
+            .sort(sort)
+            .skip((page - 1) * limit)
+            .limit(Number(limit));
+
+        const total = await Movie.countDocuments(filter);
+
+        res.json({
             data: movies,
             pagination: {
-                currentPage: page,
+                page: Number(page),
                 totalPages: Math.ceil(total / limit),
                 totalItems: total,
             },
         });
-    } catch (error) {
-        res.status(500).json({ message: 'Lỗi máy chủ', error: error.message });
+    } catch (err) {
+        res.status(500).json({ message: 'Lỗi máy chủ', error: err.message });
     }
 };
 
@@ -45,53 +65,6 @@ const getMovieBySlug = async (req, res) => {
             return res.status(404).json({ message: 'Không tìm thấy phim.' });
         }
         res.status(200).json({ message: 'Lấy thông tin phim thành công!', data: movie });
-    } catch (error) {
-        res.status(500).json({ message: 'Lỗi máy chủ', error: error.message });
-    }
-};
-
-// Lấy danh sách phim theo thể loại (ĐÃ THÊM PHÂN TRANG)
-const getMoviesByGenre = async (req, res) => {
-    try {
-        const { genreSlug } = req.params;
-        const page = parseInt(req.query.page) || 1;
-        const limit = parseInt(req.query.limit) || 12;
-        const skip = (page - 1) * limit;
-
-        const genre = await Genre.findOne({ slug: genreSlug });
-        if (!genre) {
-            return res.status(404).json({ message: 'Không tìm thấy thể loại.' });
-        }
-
-        const filter = { genres: genre._id, status: 'published' };
-
-        const [movies, total] = await Promise.all([
-            Movie.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).select('name slug thumb_url year'),
-            Movie.countDocuments(filter),
-        ]);
-
-        res.json({
-            message: `Lấy phim thuộc thể loại '${genre.name}' thành công!`,
-            data: {
-                genre,
-                movies,
-                pagination: {
-                    currentPage: page,
-                    totalPages: Math.ceil(total / limit),
-                    totalItems: total,
-                },
-            },
-        });
-    } catch (error) {
-        res.status(500).json({ message: 'Lỗi máy chủ' });
-    }
-};
-
-// Lấy danh sách tất cả thể loại
-const getPublicGenres = async (req, res) => {
-    try {
-        const genres = await Genre.find().sort({ name: 1 });
-        res.status(200).json({ message: 'Lấy danh sách thể loại thành công!', data: genres });
     } catch (error) {
         res.status(500).json({ message: 'Lỗi máy chủ', error: error.message });
     }
@@ -162,13 +135,10 @@ const getHotMovies = async (req, res) => {
     }
 };
 
-// SỬA LỖI: Bỏ đi dòng export bị trùng
 module.exports = {
     getPublicMovies,
     getMovieBySlug,
     searchMovies,
-    getMoviesByGenre,
-    getPublicGenres,
     getRecommendedMovies,
     getNewlyUpdatedMovies,
     getHotMovies,

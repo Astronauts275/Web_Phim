@@ -57,6 +57,16 @@ const Sidebar = () => {
                             <span>Quản lý User</span>
                         </NavLink>
                     </li>
+                    <li className="mt-2">
+                        <NavLink
+                            to="/admin/countries"
+                            className={({ isActive }) => (isActive ? activeClass : inactiveClass)}
+                        >
+                            {/* Icon hình quả địa cầu cho Quốc gia */}
+                            <Icon path="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            <span>Quản lý Quốc gia</span>
+                        </NavLink>
+                    </li>
                 </ul>
             </nav>
         </aside>

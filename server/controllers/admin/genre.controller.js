@@ -1,5 +1,4 @@
-const Genre = require('../models/genre.model');
-
+const Genre = require('../../models/genre.model.js');
 // Hàm helper để tạo slug
 const slugify = (text) => {
     return text
