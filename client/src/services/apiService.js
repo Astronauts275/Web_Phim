@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Tạo một instance của axios với cấu hình mặc định
 const api = axios.create({
-    baseURL: 'https://phimhay-api.onrender.com', // Base URL của backend
+    baseURL: 'https://phimhay-api.onrender.com/api', // Base URL của backend
 });
 
 // --- AUTH ---
