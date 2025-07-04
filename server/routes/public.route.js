@@ -4,6 +4,7 @@ const router = express.Router();
 // Require từ 2 controller public mới
 const movieController = require('../controllers/public/movie.controller.js');
 const genreController = require('../controllers/public/genre.controller.js');
+const countryController = require('../controllers/public/country.controller.js');
 
 // --- CÁC ROUTE CHO PHIM ---
 router.get('/movies', movieController.getPublicMovies);
@@ -16,5 +17,8 @@ router.get('/search', movieController.searchMovies);
 // --- CÁC ROUTE CHO THỂ LOẠI ---
 router.get('/genres', genreController.getPublicGenres);
 router.get('/genres/:genreSlug/movies', genreController.getMoviesByGenre);
+
+// --- CÁC ROUTE CHO QUỐC GIA ---
+router.get('/countries', countryController.getPublicCountries);
 
 module.exports = router;
