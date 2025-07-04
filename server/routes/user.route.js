@@ -1,9 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const userController = require('../controllers/user.controller');
-const { verifyToken, verifyAdmin } = require('../middleware/auth.middleware');
+const userController = require('../controllers/admin/user.controller.js');
+const { verifyToken, verifyAdmin } = require('../middleware/auth.middleware.js');
 
-// Tất cả các route trong file này đều yêu cầu quyền Admin
 router.use(verifyToken, verifyAdmin);
 
 router.get('/', userController.getAllUsers);

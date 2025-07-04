@@ -1,18 +1,13 @@
 const express = require('express');
 const router = express.Router();
-const genreController = require('../controllers/genre.controller');
-const { verifyToken, verifyAdmin } = require('../middleware/auth.middleware');
+const genreController = require('../controllers/admin/genre.controller.js');
+const { verifyToken, verifyAdmin } = require('../middleware/auth.middleware.js');
 
-// Route này nên là public, nhưng hiện tại đang được gắn vào /admin/genres
-// Chúng ta sẽ tách ra sau nếu cần.
+router.use(verifyToken, verifyAdmin);
+
 router.get('/', genreController.getAllGenres);
-
-// Các route yêu cầu quyền Admin
-router.post('/', verifyToken, verifyAdmin, genreController.createGenre);
-
-// SỬA LỖI: Thêm /:id vào route PUT
-router.put('/:id', verifyToken, verifyAdmin, genreController.updateGenre);
-
-router.delete('/:id', verifyToken, verifyAdmin, genreController.deleteGenre);
+router.post('/', genreController.createGenre);
+router.put('/:id', genreController.updateGenre);
+router.delete('/:id', genreController.deleteGenre);
 
 module.exports = router;
