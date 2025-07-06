@@ -15,7 +15,6 @@ const generateSlug = (name) => {
         .replace(/-+$/, '');
 };
 
-// Cấu trúc mặc định khi tạo mới một phim lẻ
 const defaultSingleMovieEpisodes = [
     { server_name: 'Full HD', server_data: [{ name: 'Full Movie', slug: 'full', video_url: '' }] },
 ];
@@ -36,6 +35,7 @@ const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
         genres: [],
         episodes: defaultSingleMovieEpisodes,
         isRecommended: false,
+        isOnBanner: false, // Thêm state cho banner
     });
 
     const [allGenres, setAllGenres] = useState([]);
@@ -72,6 +72,8 @@ const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
                 genres: genreIds,
                 episodes: initialEpisodes,
                 country: typeof movieToEdit.country === 'object' ? movieToEdit.country._id : movieToEdit.country,
+                isRecommended: movieToEdit.isRecommended || false,
+                isOnBanner: movieToEdit.isOnBanner || false,
             });
         }
     }, [movieToEdit]);
@@ -89,7 +91,6 @@ const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
                 const newData = { ...prev, [name]: newValue };
                 if (name === 'name') newData.slug = generateSlug(value);
                 if (name === 'type') {
-                    // Khi đổi loại phim, reset lại cấu trúc episodes cho phù hợp
                     newData.episodes = value === 'single' ? defaultSingleMovieEpisodes : [];
                 }
                 return newData;
@@ -102,7 +103,6 @@ const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
         onSave(formData);
     };
 
-    // Helper class cho các input
     const inputClass =
         'mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500';
 
@@ -237,42 +237,35 @@ const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
                                     ))}
                                 </select>
                             </div>
-                            <div className="col-span-2 md:col-span-3">
-                                <label className="block text-sm font-medium text-gray-700">
-                                    Thể loại (Giữ Ctrl/Cmd để chọn nhiều)
-                                </label>
-                                <select
-                                    name="genres"
-                                    multiple={true}
-                                    value={formData.genres}
-                                    onChange={handleChange}
-                                    className={`${inputClass} h-32`}
-                                >
-                                    {allGenres.map((g) => (
-                                        <option key={g._id} value={g._id}>
-                                            {g.name}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
+                        </div>
+                        <div className="mt-4">
+                            <label className="block text-sm font-medium text-gray-700">
+                                Thể loại (Giữ Ctrl/Cmd để chọn nhiều)
+                            </label>
+                            <select
+                                name="genres"
+                                multiple={true}
+                                value={formData.genres}
+                                onChange={handleChange}
+                                className={`${inputClass} h-32`}
+                            >
+                                {allGenres.map((g) => (
+                                    <option key={g._id} value={g._id}>
+                                        {g.name}
+                                    </option>
+                                ))}
+                            </select>
                         </div>
                     </fieldset>
 
                     <fieldset className="border p-4 rounded-md">
                         <legend className="px-2 font-semibold">Dữ liệu Phim & Tập phim</legend>
-                        <div className="grid grid-cols-2 gap-4 mb-4">
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700">Loại phim</label>
-                                <select
-                                    name="type"
-                                    value={formData.type}
-                                    onChange={handleChange}
-                                    className={inputClass}
-                                >
-                                    <option value="single">Phim lẻ</option>
-                                    <option value="series">Phim bộ</option>
-                                </select>
-                            </div>
+                        <div className="mb-4">
+                            <label className="block text-sm font-medium text-gray-700">Loại phim</label>
+                            <select name="type" value={formData.type} onChange={handleChange} className={inputClass}>
+                                <option value="single">Phim lẻ</option>
+                                <option value="series">Phim bộ</option>
+                            </select>
                         </div>
                         <EpisodeInputList
                             episodes={formData.episodes}
@@ -281,36 +274,49 @@ const MovieFormModal = ({ movieToEdit, onSave, onClose }) => {
                         />
                     </fieldset>
 
-                    {/* Thêm gap-6 và items-center để tạo khoảng cách và căn chỉnh */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700">Trạng thái</label>
-                            <select
-                                name="status"
-                                value={formData.status}
-                                onChange={handleChange}
-                                className={inputClass}
-                            >
-                                <option value="published">Công khai</option>
-                                <option value="draft">Bản nháp</option>
-                            </select>
+                    <fieldset className="border p-4 rounded-md">
+                        <legend className="px-2 font-semibold">Cài đặt thêm</legend>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700">Trạng thái</label>
+                                <select
+                                    name="status"
+                                    value={formData.status}
+                                    onChange={handleChange}
+                                    className={inputClass}
+                                >
+                                    <option value="published">Công khai</option>
+                                    <option value="draft">Bản nháp</option>
+                                </select>
+                            </div>
+                            <div className="flex items-center pt-6">
+                                <input
+                                    id="isRecommended"
+                                    name="isRecommended"
+                                    type="checkbox"
+                                    checked={formData.isRecommended}
+                                    onChange={handleChange}
+                                    className="h-4 w-4 text-blue-600 border-gray-300 rounded"
+                                />
+                                <label htmlFor="isRecommended" className="ml-2 block text-sm font-medium text-gray-700">
+                                    Phim Đề xuất?
+                                </label>
+                            </div>
+                            <div className="flex items-center pt-6">
+                                <input
+                                    id="isOnBanner"
+                                    name="isOnBanner"
+                                    type="checkbox"
+                                    checked={formData.isOnBanner}
+                                    onChange={handleChange}
+                                    className="h-4 w-4 text-blue-600 border-gray-300 rounded"
+                                />
+                                <label htmlFor="isOnBanner" className="ml-2 block text-sm font-medium text-gray-700">
+                                    Hiển thị Banner?
+                                </label>
+                            </div>
                         </div>
-                        <div className="flex items-center pt-4 md:pt-0">
-                            {' '}
-                            {/* Bỏ padding-top lớn không cần thiết */}
-                            <input
-                                id="isRecommended"
-                                name="isRecommended"
-                                type="checkbox"
-                                checked={formData.isRecommended}
-                                onChange={handleChange}
-                                className="h-4 w-4 text-blue-600 border-gray-300 rounded"
-                            />
-                            <label htmlFor="isRecommended" className="ml-2 block text-sm font-medium text-gray-700">
-                                Đề xuất phim này?
-                            </label>
-                        </div>
-                    </div>
+                    </fieldset>
 
                     <div className="flex justify-end gap-4 pt-4">
                         <button

@@ -1,4 +1,7 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import React, { useEffect } from 'react'; // Thêm useEffect
+import { useDispatch, useSelector } from 'react-redux'; // Thêm useDispatch, useSelector
+import { fetchUserByToken } from './redux/slices/authSlice';
 
 // --- Layouts ---
 import MainLayout from './layouts/MainLayout';
@@ -21,11 +24,22 @@ import NotFoundPage from './pages/NotFoundPage';
 import SeriesMoviesPage from './pages/SeriesMoviesPage';
 import SingleMoviesPage from './pages/SingleMoviesPage';
 import AdminCountriesPage from './pages/admin/AdminCountriesPage';
+import ProfilePage from './pages/ProfilePage';
+import AdminCommentsPage from './pages/admin/AdminCommentsPage';
 
 // --- Component Bảo vệ ---
 import AdminRoute from './components/common/AdminRoute';
 
 function App() {
+    const dispatch = useDispatch();
+    const { accessToken } = useSelector((state) => state.auth);
+    useEffect(() => {
+        // Nếu có accessToken trong state (lấy từ localStorage),
+        // thì gọi API để lấy thông tin chi tiết của user
+        if (accessToken) {
+            dispatch(fetchUserByToken());
+        }
+    }, [accessToken, dispatch]);
     return (
         <Router>
             <Routes>
@@ -42,6 +56,7 @@ function App() {
                         <Route path="genres" element={<AdminGenresPage />} />
                         <Route path="users" element={<AdminUsersPage />} />
                         <Route path="countries" element={<AdminCountriesPage />} />
+                        <Route path="comments" element={<AdminCommentsPage />} />
                     </Route>
                 </Route>
 
@@ -60,6 +75,7 @@ function App() {
                     <Route path="/the-loai/:genreSlug" element={<GenrePage />} />
                     <Route path="/phim-bo" element={<SeriesMoviesPage />} />
                     <Route path="/phim-le" element={<SingleMoviesPage />} />
+                    <Route path="/profile" element={<ProfilePage />} />
                 </Route>
 
                 {/* Route bắt lỗi 404 cuối cùng */}

@@ -67,6 +67,16 @@ const Sidebar = () => {
                             <span>Quản lý Quốc gia</span>
                         </NavLink>
                     </li>
+                    <li className="mt-2">
+                        <NavLink
+                            to="/admin/comments"
+                            className={({ isActive }) => (isActive ? activeClass : inactiveClass)}
+                        >
+                            {/* Icon tin nhắn/bình luận */}
+                            <Icon path="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+                            <span>Quản lý Bình luận</span>
+                        </NavLink>
+                    </li>
                 </ul>
             </nav>
         </aside>
