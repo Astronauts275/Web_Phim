@@ -27,20 +27,25 @@ app.get('/', (req, res) => {
 });
 
 // Import và Sử dụng auth routes
-const authRoutes = require('./routes/auth.route'); // <<< KIỂM TRA ĐÃ CÓ DÒNG NÀY CHƯA
+const authRoutes = require('./routes/auth.route');
 const movieRoutes = require('./routes/movie.route.js');
 const genreRoutes = require('./routes/genre.route.js');
 const publicRoutes = require('./routes/public.route.js');
 const userRoutes = require('./routes/user.route.js');
 const adminRoutes = require('./routes/admin.route.js');
 const countryRoutes = require('./routes/country.route.js');
-app.use('/api/auth', authRoutes); // <<< KIỂM TRA ĐÃ CÓ DÒNG NÀY CHƯA
+const profileRoutes = require('./routes/profile.route.js');
+const commentRoutes = require('./routes/comment.route.js');
+
+app.use('/api/auth', authRoutes);
 app.use('/api/admin/movies', movieRoutes);
 app.use('/api/admin/genres', genreRoutes);
 app.use('/api/public', publicRoutes);
 app.use('/api/admin/users', userRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/admin/countries', countryRoutes);
+app.use('/api/profile', profileRoutes);
+app.use('/api/comments', commentRoutes);
 
 // --- Khởi động Server ---
 // Lấy cổng từ file .env, nếu không có thì mặc định là 5000
@@ -48,5 +53,5 @@ const PORT = process.env.PORT || 5000;
 
 // Lắng nghe các kết nối trên cổng đã định nghĩa
 app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+    console.log(`[PHIEN BAN MOI] ==> Server dang chay o cong: ${PORT}`);
 });

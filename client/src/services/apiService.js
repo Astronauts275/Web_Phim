@@ -2,7 +2,8 @@ import axios from 'axios';
 
 // Tạo một instance của axios với cấu hình mặc định
 const api = axios.create({
-    baseURL: 'https://phimhay-api.onrender.com/api', // Base URL của backend
+    // baseURL: 'https://phimhay-api.onrender.com/api',
+    baseURL: 'http://localhost:8080/api', // Base URL của backend
 });
 
 // --- AUTH ---
@@ -55,7 +56,7 @@ export const getMoviesByGenreSlug = (slug) => {
 export const getRecommendedMovies = () => api.get('/public/movies/recommended');
 export const getNewlyUpdatedMovies = () => api.get('/public/movies/newly-updated');
 export const getHotMovies = () => api.get('/public/movies/hot');
-
+export const getBannerMovies = () => api.get('/public/movies/banner');
 // ✅ Hàm lọc phim (type + country)
 export const getFilteredMovies = ({ type, country }) => {
     const params = {};
@@ -150,6 +151,26 @@ export const deleteUserApi = (userId, token) => {
     });
 };
 
+// Người dùng tự cập nhật profile (vd: avatar)
+export const updateMyProfileApi = (profileData, token) => {
+    return api.put('/profile/me', profileData, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+};
+
+// Người dùng tự đổi mật khẩu
+export const changeMyPasswordApi = (passwordData, token) => {
+    return api.put('/profile/me/change-password', passwordData, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+};
+
+export const getMeApi = (token) => {
+    return api.get('/auth/me', {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+};
+
 // --- TÌM KIẾM + THỐNG KÊ ---
 export const searchMoviesApi = (query) => api.get(`/public/search?q=${query}`);
 
@@ -162,5 +183,58 @@ export const getAdminStats = (token) => {
 // --- PUBLIC ---
 export const getPublicCountries = () => api.get('/public/countries');
 
+// --- FAVORITE MOVIES ---
+export const getFavoriteMoviesApi = (token) => {
+    return api.get('/profile/me/favorites', {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+};
+
+export const addFavoriteMovieApi = (movieId, token) => {
+    return api.post(`/profile/me/favorites/${movieId}`, null, {
+        // POST không cần body
+        headers: { Authorization: `Bearer ${token}` },
+    });
+};
+
+export const removeFavoriteMovieApi = (movieId, token) => {
+    return api.delete(`/profile/me/favorites/${movieId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+};
+
+// --- COMMENTS ---
+export const getCommentsByMovieApi = (movieId) => {
+    return api.get(`/comments/movie/${movieId}`);
+};
+
+export const createCommentApi = (movieId, commentData, token) => {
+    return api.post(`/comments/movie/${movieId}`, commentData, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+};
+
+// export const rateMovieApi = (movieId, rating, token) => {
+//     return api.post(
+//         `/public/movies/${movieId}/rate`,
+//         { rating },
+//         {
+//             headers: { Authorization: `Bearer ${token}` },
+//         }
+//     );
+// };
+
+// --- ADMIN COMMENTS ---
+export const getAllCommentsForAdminApi = (token) => {
+    return api.get('/comments/admin', {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+};
+
+export const deleteCommentApi = (commentId, token) => {
+    return api.delete(`/comments/admin/${commentId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+};
 // --- Mặc định export ---
 export default api;

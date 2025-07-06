@@ -26,8 +26,10 @@ const movieSchema = new mongoose.Schema(
         trailer_url: { type: String, default: '' },
 
         year: { type: Number },
-        country: { type: String, default: '' },
-
+        country: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Country',
+        },
         type: {
             type: String,
             enum: ['single', 'series'],
@@ -40,8 +42,20 @@ const movieSchema = new mongoose.Schema(
         },
 
         views: { type: Number, default: 0 },
+        ratingCount: {
+            type: Number,
+            default: 0,
+        },
+        averageRating: {
+            type: Number,
+            default: 0,
+        },
 
         isRecommended: {
+            type: Boolean,
+            default: false,
+        },
+        isOnBanner: {
             type: Boolean,
             default: false,
         },
