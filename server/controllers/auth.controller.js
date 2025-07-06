@@ -85,7 +85,7 @@ const loginUser = async (req, res) => {
         };
 
         // 4. Tạo accessToken và refreshToken
-        const accessToken = jwt.sign(payload, process.env.JWT_SECRET_KEY, { expiresIn: '15m' });
+        const accessToken = jwt.sign(payload, process.env.JWT_SECRET_KEY, { expiresIn: '30m' });
         const refreshToken = jwt.sign(payload, process.env.JWT_REFRESH_KEY, { expiresIn: '7d' }); // Cần thêm JWT_REFRESH_KEY vào file .env
 
         // 5. Trả về thông tin user và 2 token
@@ -118,5 +118,118 @@ const getMe = async (req, res) => {
     }
 };
 
+// HÀM CHO NGƯỜI DÙNG TỰ CẬP NHẬT THÔNG TIN CÁ NHÂN (VÍ DỤ: AVATAR)
+const updateMyProfile = async (req, res) => {
+    try {
+        const { avatar } = req.body;
+        // Chỉ cho phép cập nhật các trường được chỉ định, ví dụ 'avatar'
+        const allowedUpdates = { avatar };
+
+        const user = await User.findByIdAndUpdate(
+            req.user.id, // Lấy id từ token đã được xác thực
+            { $set: allowedUpdates },
+            { new: true, runValidators: true }
+        ).select('-password');
+
+        if (!user) {
+            return res.status(404).json({ message: 'Không tìm thấy người dùng.' });
+        }
+
+        res.status(200).json({ message: 'Cập nhật thông tin thành công!', data: user });
+    } catch (error) {
+        res.status(500).json({ message: 'Lỗi máy chủ', error: error.message });
+    }
+};
+
+// HÀM CHO NGƯỜI DÙNG TỰ ĐỔI MẬT KHẨU
+const changeMyPassword = async (req, res) => {
+    try {
+        const { oldPassword, newPassword } = req.body;
+
+        // 1. Kiểm tra dữ liệu đầu vào
+        if (!oldPassword || !newPassword) {
+            return res.status(400).json({ message: 'Vui lòng cung cấp mật khẩu cũ và mới.' });
+        }
+        if (newPassword.length < 6) {
+            return res.status(400).json({ message: 'Mật khẩu mới phải có ít nhất 6 ký tự.' });
+        }
+
+        // 2. Tìm người dùng
+        const user = await User.findById(req.user.id);
+        if (!user) {
+            return res.status(404).json({ message: 'Không tìm thấy người dùng.' });
+        }
+
+        // 3. So sánh mật khẩu cũ
+        const isMatch = await bcrypt.compare(oldPassword, user.password);
+        if (!isMatch) {
+            return res.status(400).json({ message: 'Mật khẩu cũ không chính xác.' });
+        }
+
+        // 4. Mã hóa và cập nhật mật khẩu mới
+        const salt = await bcrypt.genSalt(10);
+        user.password = await bcrypt.hash(newPassword, salt);
+        await user.save();
+
+        res.status(200).json({ message: 'Đổi mật khẩu thành công!' });
+    } catch (error) {
+        res.status(500).json({ message: 'Lỗi máy chủ', error: error.message });
+    }
+};
+
+// LẤY DANH SÁCH PHIM YÊU THÍCH
+const getFavoriteMovies = async (req, res) => {
+    try {
+        const user = await User.findById(req.user.id).populate({
+            path: 'favoriteMovies',
+            select: 'name slug thumb_url year', // Chỉ lấy các trường cần thiết
+        });
+        if (!user) return res.status(404).json({ message: 'Không tìm thấy người dùng.' });
+        res.status(200).json({ data: user.favoriteMovies });
+    } catch (error) {
+        res.status(500).json({ message: 'Lỗi máy chủ', error: error.message });
+    }
+};
+
+// THÊM PHIM VÀO DANH SÁCH YÊU THÍCH
+const addFavoriteMovie = async (req, res) => {
+    try {
+        const movieId = req.params.movieId;
+        const user = await User.findByIdAndUpdate(
+            req.user.id,
+            { $addToSet: { favoriteMovies: movieId } }, // $addToSet để không thêm trùng lặp
+            { new: true }
+        );
+        if (!user) return res.status(404).json({ message: 'Không tìm thấy người dùng.' });
+        res.status(200).json({ message: 'Đã thêm vào danh sách yêu thích.', data: user.favoriteMovies });
+    } catch (error) {
+        res.status(500).json({ message: 'Lỗi máy chủ', error: error.message });
+    }
+};
+
+// XÓA PHIM KHỎI DANH SÁCH YÊU THÍCH
+const removeFavoriteMovie = async (req, res) => {
+    try {
+        const movieId = req.params.movieId;
+        const user = await User.findByIdAndUpdate(
+            req.user.id,
+            { $pull: { favoriteMovies: movieId } }, // $pull để xóa phần tử khỏi mảng
+            { new: true }
+        );
+        if (!user) return res.status(404).json({ message: 'Không tìm thấy người dùng.' });
+        res.status(200).json({ message: 'Đã xóa khỏi danh sách yêu thích.', data: user.favoriteMovies });
+    } catch (error) {
+        res.status(500).json({ message: 'Lỗi máy chủ', error: error.message });
+    }
+};
 // Nhớ export cả hàm mới
-module.exports = { registerUser, loginUser, getMe };
+module.exports = {
+    registerUser,
+    loginUser,
+    getMe,
+    updateMyProfile,
+    changeMyPassword,
+    getFavoriteMovies,
+    addFavoriteMovie,
+    removeFavoriteMovie,
+};
