@@ -1,62 +1,44 @@
-// client/src/components/common/FilteredMoviesGrid.jsx
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { getPublicMovies, getPublicGenres, getPublicCountries } from '../../services/apiService';
 import MovieCard from './MovieCard';
 import Pagination from './Pagination';
 
 const FilteredMoviesGrid = ({ movieType, pageTitle }) => {
+    const [searchParams, setSearchParams] = useSearchParams();
+
     const [movies, setMovies] = useState([]);
     const [pagination, setPagination] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [currentPage, setCurrentPage] = useState(1);
-
-    const [filters, setFilters] = useState({
-        genre: '',
-        country: '',
-        year: '',
-        sort_by: 'createdAt_desc',
-    });
-
     const [genres, setGenres] = useState([]);
     const [countries, setCountries] = useState([]);
 
-    // Fetch thể loại
     useEffect(() => {
-        const fetchGenres = async () => {
+        const fetchFilterData = async () => {
             try {
-                const res = await getPublicGenres();
-                setGenres(res.data.data || []);
+                const [genresRes, countriesRes] = await Promise.all([getPublicGenres(), getPublicCountries()]);
+                setGenres(genresRes.data.data);
+                setCountries(countriesRes.data.data);
             } catch (err) {
-                console.error('Lỗi khi tải thể loại:', err);
+                console.error('Không thể tải dữ liệu cho bộ lọc:', err);
             }
         };
-        fetchGenres();
+        fetchFilterData();
     }, []);
 
-    // Fetch quốc gia từ API
-    useEffect(() => {
-        const fetchCountries = async () => {
-            try {
-                const res = await getPublicCountries();
-                setCountries(res.data.data || []);
-            } catch (err) {
-                console.error('Lỗi khi tải danh sách quốc gia:', err);
-            }
-        };
-        fetchCountries();
-    }, []);
-
-    // Fetch movies theo bộ lọc
     useEffect(() => {
         const fetchMovies = async () => {
             try {
                 setIsLoading(true);
+                // Tạo object params từ URL
                 const params = {
-                    page: currentPage,
-                    limit: 18,
+                    page: searchParams.get('page') || '1',
                     type: movieType,
-                    ...filters,
+                    genre: searchParams.get('genre'),
+                    country: searchParams.get('country'),
+                    year: searchParams.get('year'),
+                    sort_by: searchParams.get('sort_by'),
                 };
 
                 Object.keys(params).forEach((key) => !params[key] && delete params[key]);
@@ -66,22 +48,40 @@ const FilteredMoviesGrid = ({ movieType, pageTitle }) => {
                 setPagination(response.data.pagination || null);
             } catch (err) {
                 setError('Không thể tải danh sách phim.');
-                console.error('Lỗi tải phim:', err);
+                console.error('Lỗi khi tải danh sách phim:', err);
             } finally {
                 setIsLoading(false);
             }
         };
         fetchMovies();
-    }, [currentPage, filters, movieType]);
+    }, [searchParams, movieType]); // Phụ thuộc vào searchParams
 
     const handleFilterChange = (e) => {
         const { name, value } = e.target;
-        setFilters((prev) => ({ ...prev, [name]: value }));
-        setCurrentPage(1);
+        setSearchParams(
+            (prev) => {
+                const newParams = new URLSearchParams(prev);
+                if (value) {
+                    newParams.set(name, value);
+                } else {
+                    newParams.delete(name);
+                }
+                newParams.delete('page'); // Reset về trang 1 khi lọc
+                return newParams;
+            },
+            { replace: true }
+        );
     };
 
     const handlePageChange = (page) => {
-        setCurrentPage(page);
+        setSearchParams(
+            (prev) => {
+                const newParams = new URLSearchParams(prev);
+                newParams.set('page', page.toString());
+                return newParams;
+            },
+            { replace: true }
+        );
         window.scrollTo(0, 0);
     };
 
@@ -98,11 +98,10 @@ const FilteredMoviesGrid = ({ movieType, pageTitle }) => {
         <div className="container mx-auto px-4 min-h-screen">
             <h1 className="text-3xl font-bold mb-6 text-white border-l-4 border-green-500 pl-4">{pageTitle}</h1>
 
-            {/* --- BỘ LỌC --- */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 p-4 bg-[#1a1a1a] rounded-lg">
                 <select
                     name="sort_by"
-                    value={filters.sort_by}
+                    value={searchParams.get('sort_by') || 'createdAt_desc'}
                     onChange={handleFilterChange}
                     className="bg-gray-700 text-white rounded p-2 focus:outline-none focus:ring-2 focus:ring-green-500"
                 >
@@ -112,10 +111,9 @@ const FilteredMoviesGrid = ({ movieType, pageTitle }) => {
                         </option>
                     ))}
                 </select>
-
                 <select
                     name="genre"
-                    value={filters.genre}
+                    value={searchParams.get('genre') || ''}
                     onChange={handleFilterChange}
                     className="bg-gray-700 text-white rounded p-2 focus:outline-none focus:ring-2 focus:ring-green-500"
                 >
@@ -126,24 +124,22 @@ const FilteredMoviesGrid = ({ movieType, pageTitle }) => {
                         </option>
                     ))}
                 </select>
-
                 <select
                     name="country"
-                    value={filters.country}
+                    value={searchParams.get('country') || ''}
                     onChange={handleFilterChange}
                     className="bg-gray-700 text-white rounded p-2 focus:outline-none focus:ring-2 focus:ring-green-500"
                 >
                     <option value="">Tất cả quốc gia</option>
                     {countries.map((c) => (
-                        <option key={c._id} value={c.name}>
+                        <option key={c._id} value={c._id}>
                             {c.name}
                         </option>
                     ))}
                 </select>
-
                 <select
                     name="year"
-                    value={filters.year}
+                    value={searchParams.get('year') || ''}
                     onChange={handleFilterChange}
                     className="bg-gray-700 text-white rounded p-2 focus:outline-none focus:ring-2 focus:ring-green-500"
                 >
@@ -156,7 +152,6 @@ const FilteredMoviesGrid = ({ movieType, pageTitle }) => {
                 </select>
             </div>
 
-            {/* --- DANH SÁCH PHIM --- */}
             {isLoading ? (
                 <div className="text-center text-white">Đang tải...</div>
             ) : (
@@ -170,7 +165,6 @@ const FilteredMoviesGrid = ({ movieType, pageTitle }) => {
                     ) : (
                         <div className="text-center text-gray-400 py-10">Không tìm thấy phim nào phù hợp.</div>
                     )}
-
                     <div className="mt-8 flex justify-center">
                         {pagination && pagination.totalPages > 1 && (
                             <Pagination

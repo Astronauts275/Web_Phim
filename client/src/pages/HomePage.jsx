@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { getRecommendedMovies, getNewlyUpdatedMovies, getHotMovies } from '../services/apiService'; // Import hàm mới
+import { getRecommendedMovies, getNewlyUpdatedMovies, getHotMovies, getBannerMovies } from '../services/apiService'; // Import hàm mới
 import MovieCard from '../components/common/MovieCard';
 import BannerSlider from '../components/common/BannerSlider';
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
@@ -101,6 +101,7 @@ const TopActors = () => {
 // --- PHẦN LOGIC CHÍNH ĐÃ ĐƯỢC SỬA LẠI ---
 const HomePage = () => {
     // State riêng cho từng mục
+    const [bannerMovies, setBannerMovies] = useState([]);
     const [trendingMovies, setTrendingMovies] = useState([]);
     const [recommendedMovies, setRecommendedMovies] = useState([]);
     const [newlyUpdatedMovies, setNewlyUpdatedMovies] = useState([]);
@@ -119,15 +120,16 @@ const HomePage = () => {
                 setIsLoading(true);
                 setError(null);
 
-                // Gọi đồng thời tất cả các API cần thiết
-                const [hotResponse, recommendedResponse, newlyUpdatedResponse] = await Promise.all([
+                const [bannerResponse, hotResponse, recommendedResponse, newlyUpdatedResponse] = await Promise.all([
+                    getBannerMovies(),
                     getHotMovies(),
                     getRecommendedMovies(),
                     getNewlyUpdatedMovies(),
                 ]);
 
                 // Gán dữ liệu cho từng state tương ứng
-                setTrendingMovies(hotResponse.data.data); // Dùng dữ liệu thật từ API
+                setBannerMovies(bannerResponse.data.data);
+                setTrendingMovies(hotResponse.data.data);
                 setRecommendedMovies(recommendedResponse.data.data);
                 setNewlyUpdatedMovies(newlyUpdatedResponse.data.data);
             } catch (err) {
@@ -163,7 +165,7 @@ const HomePage = () => {
 
     return (
         <>
-            <BannerSlider movies={trendingMovies} />
+            <BannerSlider movies={bannerMovies} />
             <div className="w-full bg-[#0f0f0f] text-white">
                 <div className="container mx-auto px-4 md:px-10 py-8">
                     {/* Truyền đúng state cho từng mục */}
