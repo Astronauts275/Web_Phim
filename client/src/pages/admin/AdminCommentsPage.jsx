@@ -2,6 +2,16 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useSelector } from 'react-redux';
 import { getAllCommentsForAdminApi, deleteCommentApi } from '../../services/apiService';
 import { FaStar } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
+
+// Component con để hiển thị sao đánh giá
+const StarRating = ({ rating }) => (
+    <div className="flex items-center gap-1">
+        {Array.from({ length: 5 }).map((_, i) => (
+            <FaStar key={i} className={i < rating ? 'text-yellow-400' : 'text-gray-300'} />
+        ))}
+    </div>
+);
 
 const AdminCommentsPage = () => {
     const [comments, setComments] = useState([]);
@@ -12,6 +22,7 @@ const AdminCommentsPage = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
 
+    // Logic fetch và delete giữ nguyên
     const fetchComments = useCallback(async () => {
         if (!accessToken) return;
         try {
@@ -20,7 +31,7 @@ const AdminCommentsPage = () => {
             setComments(response.data.data);
         } catch (error) {
             setError('Đã xảy ra lỗi khi tải dữ liệu bình luận.');
-            console.error('Lỗi khi tải bình luận:', error);
+            console.error('Error fetching comments:', error);
         } finally {
             setIsLoading(false);
         }
@@ -34,11 +45,10 @@ const AdminCommentsPage = () => {
         if (window.confirm('Bạn có chắc chắn muốn xóa bình luận này không?')) {
             try {
                 await deleteCommentApi(commentId, accessToken);
-                // Tải lại danh sách sau khi xóa thành công
                 fetchComments();
             } catch (err) {
                 alert('Đã xảy ra lỗi khi xóa bình luận!');
-                console.error('Lỗi khi xóa bình luận:', err);
+                console.error('Error deleting comment:', err);
             }
         }
     };
@@ -52,72 +62,105 @@ const AdminCommentsPage = () => {
     return (
         <div>
             <h1 className="text-3xl font-semibold text-gray-800 mb-6">Quản lý Bình luận ({comments.length})</h1>
-            <div className="bg-white p-4 rounded-lg shadow-md overflow-x-auto">
-                <table className="w-full text-sm text-left text-gray-500">
-                    <thead className="text-xs text-gray-700 uppercase bg-gray-50">
-                        <tr>
-                            <th scope="col" className="px-6 py-3">
-                                Người dùng
-                            </th>
-                            <th scope="col" className="px-6 py-3">
-                                Nội dung
-                            </th>
-                            <th scope="col" className="px-6 py-3">
-                                Phim
-                            </th>
-                            <th scope="col" className="px-6 py-3">
-                                Đánh giá
-                            </th>
-                            <th scope="col" className="px-6 py-3">
-                                Ngày tạo
-                            </th>
-                            <th scope="col" className="px-6 py-3">
-                                Hành động
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {paginatedComments.map((comment) => (
-                            <tr key={comment._id} className="bg-white border-b hover:bg-gray-50">
-                                <td className="px-6 py-4 font-semibold text-gray-900">
-                                    {comment.user?.username || 'N/A'}
-                                </td>
-                                <td className="px-6 py-4 text-gray-600 max-w-sm truncate">{comment.content}</td>
-                                <td className="px-6 py-4 text-gray-600">{comment.movie?.name || 'N/A'}</td>
-                                <td className="px-6 py-4 text-yellow-400 flex items-center">
-                                    {comment.rating} <FaStar className="ml-1" />
-                                </td>
-                                <td className="px-6 py-4 text-gray-600">
-                                    {new Date(comment.createdAt).toLocaleDateString('vi-VN')}
-                                </td>
-                                <td className="px-6 py-4">
-                                    <button
-                                        onClick={() => handleDelete(comment._id)}
-                                        className="font-medium text-red-600 hover:underline"
+
+            <div className="space-y-3">
+                {/* Header cho danh sách - chỉ hiển thị trên desktop */}
+                <div className="hidden md:grid grid-cols-5 gap-4 px-4 py-2 font-bold text-gray-600 bg-gray-50 rounded-lg">
+                    <span>Người dùng</span>
+                    <span className="col-span-2">Nội dung</span>
+                    <span>Phim</span>
+                    <span className="text-right">Hành động</span>
+                </div>
+
+                {/* Danh sách các thẻ bình luận */}
+                {paginatedComments.length > 0 ? (
+                    paginatedComments.map((comment) => (
+                        <div
+                            key={comment._id}
+                            className="bg-white rounded-lg shadow-md p-4 grid grid-cols-2 md:grid-cols-5 gap-4 items-start"
+                        >
+                            {/* --- Cấu trúc cho Mobile --- */}
+                            <div className="col-span-2 md:hidden">
+                                <div className="flex items-center gap-3 mb-2">
+                                    <img
+                                        src={
+                                            comment.user?.avatar ||
+                                            `https://ui-avatars.com/api/?name=${comment.user?.username}`
+                                        }
+                                        alt="avatar"
+                                        className="w-8 h-8 rounded-full object-cover"
+                                    />
+                                    <span className="font-semibold text-gray-900">
+                                        {comment.user?.username || 'N/A'}
+                                    </span>
+                                </div>
+                                <div className="mb-2">
+                                    <StarRating rating={comment.rating} />
+                                </div>
+                                <p className="text-sm text-gray-700 mb-2">{comment.content}</p>
+                                <p className="text-xs text-gray-500">
+                                    Phim:
+                                    <Link
+                                        to={`/phim/${comment.movie?.slug}`}
+                                        className="text-blue-600 hover:underline ml-1"
                                     >
-                                        Xóa
-                                    </button>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+                                        {comment.movie?.name || 'N/A'}
+                                    </Link>
+                                </p>
+                                <p className="text-xs text-gray-500">
+                                    Ngày: {new Date(comment.createdAt).toLocaleString('vi-VN')}
+                                </p>
+                            </div>
+
+                            {/* --- Cấu trúc cho Desktop --- */}
+                            <span className="hidden md:block font-semibold text-gray-900">
+                                {comment.user?.username || 'N/A'}
+                            </span>
+                            <div className="hidden md:block col-span-2">
+                                <StarRating rating={comment.rating} />
+                                <p className="text-sm text-gray-600 mt-1">{comment.content}</p>
+                            </div>
+                            <Link
+                                to={`/phim/${comment.movie?.slug}`}
+                                className="hidden md:block text-blue-600 hover:underline text-sm font-medium"
+                            >
+                                {comment.movie?.name || 'N/A'}
+                            </Link>
+
+                            {/* Nút hành động */}
+                            <div className="col-span-2 md:col-span-1 flex justify-end">
+                                <button
+                                    onClick={() => handleDelete(comment._id)}
+                                    className="font-medium text-red-600 hover:underline"
+                                >
+                                    Xóa
+                                </button>
+                            </div>
+                        </div>
+                    ))
+                ) : (
+                    <p className="text-center py-8 text-gray-500">Chưa có bình luận nào.</p>
+                )}
             </div>
 
             {/* Phân trang */}
-            <div className="flex justify-center mt-4 gap-2">
-                {Array.from({ length: totalPages }, (_, index) => (
-                    <button
-                        key={index}
-                        className={`px-3 py-1 border rounded ${
-                            currentPage === index + 1 ? 'bg-blue-500 text-white' : 'bg-white text-gray-800'
-                        }`}
-                        onClick={() => setCurrentPage(index + 1)}
-                    >
-                        {index + 1}
-                    </button>
-                ))}
-            </div>
+            {totalPages > 1 && (
+                <div className="flex justify-center mt-6 space-x-1">
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                        <button
+                            key={page}
+                            onClick={() => setCurrentPage(page)}
+                            className={`px-3 py-1 rounded ${
+                                page === currentPage
+                                    ? 'bg-blue-600 text-white'
+                                    : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+                            }`}
+                        >
+                            {page}
+                        </button>
+                    ))}
+                </div>
+            )}
         </div>
     );
 };
