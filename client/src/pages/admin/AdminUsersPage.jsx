@@ -1,22 +1,17 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSelector } from 'react-redux';
 import { getAdminUsers, deleteUserApi, createUserApi, updateUserApi } from '../../services/apiService';
+// Bạn sẽ cần tạo UserFormModal tương tự như GenreFormModal
 import UserFormModal from '../../components/admin/UserFormModal';
 
 const AdminUsersPage = () => {
     const [users, setUsers] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
-
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editingUser, setEditingUser] = useState(null);
-
     const [searchTerm, setSearchTerm] = useState('');
     const [submittedSearch, setSubmittedSearch] = useState('');
-
-    const [currentPage, setCurrentPage] = useState(1);
-    const usersPerPage = 10;
-
     const { accessToken } = useSelector((state) => state.auth);
 
     const fetchUsers = useCallback(
@@ -26,10 +21,9 @@ const AdminUsersPage = () => {
                 setIsLoading(true);
                 const response = await getAdminUsers(accessToken, search);
                 setUsers(response.data.data);
-                setCurrentPage(1); // Reset trang khi tìm kiếm mới
             } catch (error) {
-                console.error('Lỗi khi tải người dùng:', error);
-                setError('Đã xảy ra lỗi khi tải dữ liệu.');
+                setError('Đã xảy ra lỗi khi tải dữ liệu người dùng.');
+                console.error('Error fetching users:', error);
             } finally {
                 setIsLoading(false);
             }
@@ -40,11 +34,6 @@ const AdminUsersPage = () => {
     useEffect(() => {
         fetchUsers(submittedSearch);
     }, [fetchUsers, submittedSearch]);
-
-    const handleSearchSubmit = (e) => {
-        e.preventDefault();
-        setSubmittedSearch(searchTerm);
-    };
 
     const handleOpenForm = (user = null) => {
         setEditingUser(user);
@@ -66,7 +55,6 @@ const AdminUsersPage = () => {
             handleCloseForm();
             fetchUsers(submittedSearch);
         } catch (err) {
-            console.error('Lỗi khi lưu người dùng:', err);
             alert(err.response?.data?.message || 'Không thể lưu người dùng.');
         }
     };
@@ -77,20 +65,15 @@ const AdminUsersPage = () => {
                 await deleteUserApi(userId, accessToken);
                 fetchUsers(submittedSearch);
             } catch (err) {
-                console.error('Lỗi khi xóa người dùng:', err);
                 alert('Đã xảy ra lỗi khi xóa người dùng!');
+                console.error('Error deleting user:', err);
             }
         }
     };
 
-    // Phân trang
-    const indexOfLastUser = currentPage * usersPerPage;
-    const indexOfFirstUser = indexOfLastUser - usersPerPage;
-    const currentUsers = users.slice(indexOfFirstUser, indexOfLastUser);
-    const totalPages = Math.ceil(users.length / usersPerPage);
-
-    const handlePageChange = (pageNumber) => {
-        setCurrentPage(pageNumber);
+    const handleSearchSubmit = (e) => {
+        e.preventDefault();
+        setSubmittedSearch(searchTerm);
     };
 
     if (isLoading) return <div className="text-center p-8">Đang tải...</div>;
@@ -98,17 +81,17 @@ const AdminUsersPage = () => {
 
     return (
         <div>
-            <div className="flex justify-between items-center mb-6">
-                <h1 className="text-3xl font-semibold text-gray-800">Quản lý Người dùng ({users.length})</h1>
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+                <h1 className="text-3xl font-semibold text-gray-800">Quản lý User ({users.length})</h1>
                 <button
                     onClick={() => handleOpenForm(null)}
-                    className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600"
+                    className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 w-full sm:w-auto"
                 >
-                    + Thêm Người dùng
+                    + Thêm User mới
                 </button>
             </div>
 
-            <form onSubmit={handleSearchSubmit} className="mb-4 flex gap-2">
+            <form onSubmit={handleSearchSubmit} className="mb-6 flex gap-2">
                 <input
                     type="text"
                     placeholder="Tìm theo username hoặc email..."
@@ -121,70 +104,63 @@ const AdminUsersPage = () => {
                 </button>
             </form>
 
-            <div className="bg-white p-4 rounded-lg shadow-md overflow-x-auto">
-                <table className="w-full text-sm text-left text-gray-500">
-                    <thead className="text-xs text-gray-700 uppercase bg-gray-50">
-                        <tr>
-                            <th className="px-6 py-3">Username</th>
-                            <th className="px-6 py-3">Email</th>
-                            <th className="px-6 py-3">Vai trò</th>
-                            <th className="px-6 py-3">Hành động</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {currentUsers.map((user) => (
-                            <tr key={user._id} className="bg-white border-b hover:bg-gray-50">
-                                <td className="px-6 py-4 font-semibold text-gray-900">{user.username}</td>
-                                <td className="px-6 py-4 text-gray-600">{user.email}</td>
-                                <td className="px-6 py-4">
-                                    <span
-                                        className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                                            user.role === 'admin'
-                                                ? 'bg-purple-100 text-purple-800'
-                                                : 'bg-gray-100 text-gray-800'
-                                        }`}
-                                    >
-                                        {user.role}
-                                    </span>
-                                </td>
-                                <td className="px-6 py-4">
-                                    <button
-                                        onClick={() => handleOpenForm(user)}
-                                        className="font-medium text-blue-600 hover:underline mr-4"
-                                    >
-                                        Sửa
-                                    </button>
-                                    <button
-                                        onClick={() => handleDelete(user._id)}
-                                        className="font-medium text-red-600 hover:underline"
-                                    >
-                                        Xóa
-                                    </button>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-
-            {/* Phân trang */}
-            {totalPages > 1 && (
-                <div className="flex justify-center mt-4 space-x-2">
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                        <button
-                            key={page}
-                            onClick={() => handlePageChange(page)}
-                            className={`px-3 py-1 border rounded ${
-                                currentPage === page
-                                    ? 'bg-blue-500 text-white'
-                                    : 'bg-white text-gray-700 hover:bg-gray-100'
-                            }`}
-                        >
-                            {page}
-                        </button>
-                    ))}
+            <div className="space-y-3">
+                <div className="hidden md:grid grid-cols-4 gap-4 px-4 py-2 font-bold text-gray-600 bg-gray-50 rounded-lg">
+                    <span>User</span>
+                    <span>Email</span>
+                    <span>Role</span>
+                    <span className="text-right">Hành động</span>
                 </div>
-            )}
+
+                {users.length > 0 ? (
+                    users.map((user) => (
+                        <div
+                            key={user._id}
+                            className="bg-white rounded-lg shadow-md p-4 grid grid-cols-2 md:grid-cols-4 gap-4 items-center"
+                        >
+                            <div className="col-span-2 md:col-span-1 flex items-center gap-3">
+                                <img
+                                    src={user.avatar || `https://ui-avatars.com/api/?name=${user.username}`}
+                                    alt="avatar"
+                                    className="w-10 h-10 rounded-full object-cover"
+                                />
+                                <span className="font-semibold text-gray-900">{user.username}</span>
+                            </div>
+                            <div className="md:hidden col-span-2 text-sm">
+                                <span className="font-semibold">Email:</span> {user.email}
+                            </div>
+                            <div className="md:hidden col-span-2 text-sm">
+                                <span className="font-semibold">Role:</span>{' '}
+                                <span
+                                    className={`font-bold ${user.role === 'admin' ? 'text-red-500' : 'text-gray-600'}`}
+                                >
+                                    {user.role}
+                                </span>
+                            </div>
+
+                            <span className="hidden md:block text-gray-600">{user.email}</span>
+                            <span className="hidden md:block font-bold text-gray-700 uppercase">{user.role}</span>
+
+                            <div className="col-span-2 md:col-span-1 flex justify-end gap-4">
+                                <button
+                                    onClick={() => handleOpenForm(user)}
+                                    className="font-medium text-blue-600 hover:underline"
+                                >
+                                    Sửa
+                                </button>
+                                <button
+                                    onClick={() => handleDelete(user._id)}
+                                    className="font-medium text-red-600 hover:underline"
+                                >
+                                    Xóa
+                                </button>
+                            </div>
+                        </div>
+                    ))
+                ) : (
+                    <p className="text-center py-8 text-gray-500">Không tìm thấy người dùng nào.</p>
+                )}
+            </div>
 
             {isFormOpen && <UserFormModal userToEdit={editingUser} onSave={handleSave} onClose={handleCloseForm} />}
         </div>
