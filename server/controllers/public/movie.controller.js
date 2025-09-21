@@ -44,7 +44,7 @@ const getMovieBySlug = async (req, res) => {
         const movie = await Movie.findOneAndUpdate(
             { slug: req.params.slug, status: 'published' },
             { $inc: { views: 1 } },
-            { new: true }
+            { new: true }   
         )
             .populate('genres', 'name slug')
             .populate('country', 'name slug');
@@ -74,7 +74,7 @@ const searchMovies = async (req, res) => {
 // Lấy danh sách phim được đề xuất
 const getRecommendedMovies = async (req, res) => {
     try {
-        const movies = await Movie.find({ isRecommended: true, status: 'published' }).sort({ updatedAt: -1 }).limit(12);
+        const movies = await Movie.find({ isRecommended: true, status: 'published' }).sort({ updatedAt: -1 }).limit(10);
         res.status(200).json({ success: true, data: movies });
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });
@@ -90,7 +90,7 @@ const getNewlyUpdatedMovies = async (req, res) => {
             updatedAt: { $gte: twentyFourHoursAgo },
         })
             .sort({ updatedAt: -1 })
-            .limit(12);
+            .limit(15);
         res.status(200).json({ success: true, data: movies });
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });
@@ -100,7 +100,7 @@ const getNewlyUpdatedMovies = async (req, res) => {
 // Lấy danh sách phim hot
 const getHotMovies = async (req, res) => {
     try {
-        const movies = await Movie.find({ status: 'published' }).sort({ views: -1 }).limit(8);
+        const movies = await Movie.find({ status: 'published' }).sort({ views: -1 }).limit(10);
         res.status(200).json({ success: true, data: movies });
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });

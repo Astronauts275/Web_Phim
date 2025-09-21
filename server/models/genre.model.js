@@ -10,7 +10,10 @@ const genreSchema = new mongoose.Schema({
         type: String,
         required: true,
         unique: true
-        // Ví dụ: "Hanh-Dong"
+    },
+    image: {
+        type: String, // đây là đường dẫn hoặc URL ảnh
+        default: '/genres/default.jpg' // nếu chưa có ảnh thì dùng ảnh mặc định
     }
 }, {
     timestamps: true
